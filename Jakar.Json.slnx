@@ -1,123 +1,126 @@
 <Solution>
-  <Folder Name="/Solution Items/">
-    <File Path=".editorconfig" />
-    <File Path="Directory.Packages.props" />
-    <File Path="INTEGRATIONS.md" />
-    <File Path="LICENSE.txt" />
-    <File Path="nuget.config" />
-    <File Path="README.md" />
-    <File Path=".github/workflows/ci.yml" />
-    <File Path=".github/workflows/publish.yml" />
-  </Folder>
-  <Folder Name="/Shared/">
-    <File Path="src/Shared/GlobalUsings.cs" />
-    <File Path="src/Shared/Integration.props" />
-    <File Path="src/Shared/JakarJson.props" />
-    <File Path="src/Shared/JsonModels.cs" />
-    <File Path="src/Shared/PooledBufferWriter.cs" />
-    <File Path="src/Shared/TestHosting/LoopbackServer.cs" />
-    <File Path="src/Shared/TestModels/Models.cs" />
-    <File Path="src/Shared/TestModels/Segments.cs" />
-    <File Path="src/Shared/Tests.props" />
-  </Folder>
-  <Folder Name="/Core/">
-    <Project Path="src/Jakar.Json/Jakar.Json.csproj" />
-    <Project Path="src/Jakar.Json.Tests/Jakar.Json.Tests.csproj" />
-    <Project Path="src/Jakar.Json.Generator/Jakar.Json.Generator.csproj" />
-    <Project Path="src/Jakar.Json.Generator.Tests/Jakar.Json.Generator.Tests.csproj" />
-    <Project Path="src/Jakar.Json.Generator.CodeFixes/Jakar.Json.Generator.CodeFixes.csproj" />
-    <Project Path="src/Jakar.Json.Benchmarks/Jakar.Json.Benchmarks.csproj" />
-    <Project Path="src/AotCompatibility.TestApp/AotCompatibility.TestApp.csproj" />
-  </Folder>
-  <Folder Name="/System.Text.Json/">
-    <Project Path="src/Integrations/System.Text.Json/Jakar.Json.SystemTextJson/Jakar.Json.SystemTextJson.csproj" />
-    <Project Path="src/Integrations/System.Text.Json/Jakar.Json.SystemTextJson.Tests/Jakar.Json.SystemTextJson.Tests.csproj" />
-  </Folder>
-  <Folder Name="/AspNetCore/">
-    <Project Path="src/Integrations/AspNetCore/Jakar.Json.AspNetCore/Jakar.Json.AspNetCore.csproj" />
-    <Project Path="src/Integrations/AspNetCore/Jakar.Json.AspNetCore.Tests/Jakar.Json.AspNetCore.Tests.csproj" />
-    <Project Path="src/Integrations/AspNetCore/Jakar.Json.OpenApi/Jakar.Json.OpenApi.csproj" />
-    <Project Path="src/Integrations/AspNetCore/Jakar.Json.OpenApi.Tests/Jakar.Json.OpenApi.Tests.csproj" />
-    <Project Path="src/Integrations/AspNetCore/Jakar.Json.SignalR/Jakar.Json.SignalR.csproj" />
-    <Project Path="src/Integrations/AspNetCore/Jakar.Json.SignalR.Tests/Jakar.Json.SignalR.Tests.csproj" />
-    <Project Path="src/Integrations/AspNetCore/Jakar.Json.Tests.WebApi/Jakar.Json.Tests.WebApi.csproj" />
-  </Folder>
-  <Folder Name="/Http/">
-    <Project Path="src/Integrations/Http/Jakar.Json.Http/Jakar.Json.Http.csproj" />
-    <Project Path="src/Integrations/Http/Jakar.Json.Http.Tests/Jakar.Json.Http.Tests.csproj" />
-    <Project Path="src/Integrations/Http/Jakar.Json.Refit/Jakar.Json.Refit.csproj" />
-    <Project Path="src/Integrations/Http/Jakar.Json.Refit.Tests/Jakar.Json.Refit.Tests.csproj" />
-    <Project Path="src/Integrations/Http/Jakar.Json.RestSharp/Jakar.Json.RestSharp.csproj" />
-    <Project Path="src/Integrations/Http/Jakar.Json.RestSharp.Tests/Jakar.Json.RestSharp.Tests.csproj" />
-    <Project Path="src/Integrations/Http/Jakar.Json.Flurl/Jakar.Json.Flurl.csproj" />
-    <Project Path="src/Integrations/Http/Jakar.Json.Flurl.Tests/Jakar.Json.Flurl.Tests.csproj" />
-    <Project Path="src/Integrations/Http/Jakar.Json.GraphQLClient/Jakar.Json.GraphQLClient.csproj" />
-    <Project Path="src/Integrations/Http/Jakar.Json.GraphQLClient.Tests/Jakar.Json.GraphQLClient.Tests.csproj" />
-  </Folder>
-  <Folder Name="/Caching/">
-    <Project Path="src/Integrations/Caching/Jakar.Json.Caching/Jakar.Json.Caching.csproj" />
-    <Project Path="src/Integrations/Caching/Jakar.Json.Caching.Tests/Jakar.Json.Caching.Tests.csproj" />
-    <Project Path="src/Integrations/Caching/Jakar.Json.FusionCache/Jakar.Json.FusionCache.csproj" />
-    <Project Path="src/Integrations/Caching/Jakar.Json.FusionCache.Tests/Jakar.Json.FusionCache.Tests.csproj" />
-    <Project Path="src/Integrations/Caching/Jakar.Json.StackExchangeRedis/Jakar.Json.StackExchangeRedis.csproj" />
-    <Project Path="src/Integrations/Caching/Jakar.Json.StackExchangeRedis.Tests/Jakar.Json.StackExchangeRedis.Tests.csproj" />
-  </Folder>
-  <Folder Name="/Database/">
-    <Project Path="src/Integrations/Database/Jakar.Json.EntityFrameworkCore/Jakar.Json.EntityFrameworkCore.csproj" />
-    <Project Path="src/Integrations/Database/Jakar.Json.EntityFrameworkCore.Tests/Jakar.Json.EntityFrameworkCore.Tests.csproj" />
-    <Project Path="src/Integrations/Database/Jakar.Json.Dapper/Jakar.Json.Dapper.csproj" />
-    <Project Path="src/Integrations/Database/Jakar.Json.Dapper.Tests/Jakar.Json.Dapper.Tests.csproj" />
-    <Project Path="src/Integrations/Database/Jakar.Json.Marten/Jakar.Json.Marten.csproj" />
-    <Project Path="src/Integrations/Database/Jakar.Json.Marten.Tests/Jakar.Json.Marten.Tests.csproj" />
-    <Project Path="src/Integrations/Database/Jakar.Json.Cosmos/Jakar.Json.Cosmos.csproj" />
-    <Project Path="src/Integrations/Database/Jakar.Json.Cosmos.Tests/Jakar.Json.Cosmos.Tests.csproj" />
-  </Folder>
-  <Folder Name="/Search/">
-    <Project Path="src/Integrations/Search/Jakar.Json.Elasticsearch/Jakar.Json.Elasticsearch.csproj" />
-    <Project Path="src/Integrations/Search/Jakar.Json.Elasticsearch.Tests/Jakar.Json.Elasticsearch.Tests.csproj" />
-    <Project Path="src/Integrations/Search/Jakar.Json.OpenSearch/Jakar.Json.OpenSearch.csproj" />
-    <Project Path="src/Integrations/Search/Jakar.Json.OpenSearch.Tests/Jakar.Json.OpenSearch.Tests.csproj" />
-  </Folder>
-  <Folder Name="/Messaging/">
-    <Project Path="src/Integrations/Messaging/Jakar.Json.Kafka/Jakar.Json.Kafka.csproj" />
-    <Project Path="src/Integrations/Messaging/Jakar.Json.Kafka.Tests/Jakar.Json.Kafka.Tests.csproj" />
-    <Project Path="src/Integrations/Messaging/Jakar.Json.MassTransit/Jakar.Json.MassTransit.csproj" />
-    <Project Path="src/Integrations/Messaging/Jakar.Json.MassTransit.Tests/Jakar.Json.MassTransit.Tests.csproj" />
-    <Project Path="src/Integrations/Messaging/Jakar.Json.NServiceBus/Jakar.Json.NServiceBus.csproj" />
-    <Project Path="src/Integrations/Messaging/Jakar.Json.NServiceBus.Tests/Jakar.Json.NServiceBus.Tests.csproj" />
-    <Project Path="src/Integrations/Messaging/Jakar.Json.Wolverine/Jakar.Json.Wolverine.csproj" />
-    <Project Path="src/Integrations/Messaging/Jakar.Json.Wolverine.Tests/Jakar.Json.Wolverine.Tests.csproj" />
-    <Project Path="src/Integrations/Messaging/Jakar.Json.Rebus/Jakar.Json.Rebus.csproj" />
-    <Project Path="src/Integrations/Messaging/Jakar.Json.Rebus.Tests/Jakar.Json.Rebus.Tests.csproj" />
-    <Project Path="src/Integrations/Messaging/Jakar.Json.EasyNetQ/Jakar.Json.EasyNetQ.csproj" />
-    <Project Path="src/Integrations/Messaging/Jakar.Json.EasyNetQ.Tests/Jakar.Json.EasyNetQ.Tests.csproj" />
-    <Project Path="src/Integrations/Messaging/Jakar.Json.Cap/Jakar.Json.Cap.csproj" />
-    <Project Path="src/Integrations/Messaging/Jakar.Json.Cap.Tests/Jakar.Json.Cap.Tests.csproj" />
-  </Folder>
-  <Folder Name="/Cloud/">
-    <Project Path="src/Integrations/Cloud/Jakar.Json.AzureCore/Jakar.Json.AzureCore.csproj" />
-    <Project Path="src/Integrations/Cloud/Jakar.Json.AzureCore.Tests/Jakar.Json.AzureCore.Tests.csproj" />
-    <Project Path="src/Integrations/Cloud/Jakar.Json.AwsLambda/Jakar.Json.AwsLambda.csproj" />
-    <Project Path="src/Integrations/Cloud/Jakar.Json.AwsLambda.Tests/Jakar.Json.AwsLambda.Tests.csproj" />
-  </Folder>
-  <Folder Name="/Workflows/">
-    <Project Path="src/Integrations/Workflows/Jakar.Json.Temporal/Jakar.Json.Temporal.csproj" />
-    <Project Path="src/Integrations/Workflows/Jakar.Json.Temporal.Tests/Jakar.Json.Temporal.Tests.csproj" />
-    <Project Path="src/Integrations/Workflows/Jakar.Json.DurableTask/Jakar.Json.DurableTask.csproj" />
-    <Project Path="src/Integrations/Workflows/Jakar.Json.DurableTask.Tests/Jakar.Json.DurableTask.Tests.csproj" />
-    <Project Path="src/Integrations/Workflows/Jakar.Json.Quartz/Jakar.Json.Quartz.csproj" />
-    <Project Path="src/Integrations/Workflows/Jakar.Json.Quartz.Tests/Jakar.Json.Quartz.Tests.csproj" />
-  </Folder>
-  <Folder Name="/Actors/">
-    <Project Path="src/Integrations/Actors/Jakar.Json.Orleans/Jakar.Json.Orleans.csproj" />
-    <Project Path="src/Integrations/Actors/Jakar.Json.Orleans.Tests/Jakar.Json.Orleans.Tests.csproj" />
-    <Project Path="src/Integrations/Actors/Jakar.Json.Akka/Jakar.Json.Akka.csproj" />
-    <Project Path="src/Integrations/Actors/Jakar.Json.Akka.Tests/Jakar.Json.Akka.Tests.csproj" />
-  </Folder>
-  <Folder Name="/Logging/">
-    <Project Path="src/Integrations/Logging/Jakar.Json.Serilog/Jakar.Json.Serilog.csproj" />
-    <Project Path="src/Integrations/Logging/Jakar.Json.Serilog.Tests/Jakar.Json.Serilog.Tests.csproj" />
-    <Project Path="src/Integrations/Logging/Jakar.Json.Logging/Jakar.Json.Logging.csproj" />
-    <Project Path="src/Integrations/Logging/Jakar.Json.Logging.Tests/Jakar.Json.Logging.Tests.csproj" />
-  </Folder>
+	<Folder Name="/Integrations/" />
+	<Folder Name="/Integrations/Actors/">
+		<Project Path="src/Integrations/Actors/Jakar.Json.Akka.Tests/Jakar.Json.Akka.Tests.csproj" />
+		<Project Path="src/Integrations/Actors/Jakar.Json.Akka/Jakar.Json.Akka.csproj" />
+		<Project Path="src/Integrations/Actors/Jakar.Json.Orleans.Tests/Jakar.Json.Orleans.Tests.csproj" />
+		<Project Path="src/Integrations/Actors/Jakar.Json.Orleans/Jakar.Json.Orleans.csproj" />
+	</Folder>
+	<Folder Name="/Integrations/AspNetCore/">
+		<Project Path="src/Integrations/AspNetCore/Jakar.Json.AspNetCore.Tests/Jakar.Json.AspNetCore.Tests.csproj" />
+		<Project Path="src/Integrations/AspNetCore/Jakar.Json.AspNetCore/Jakar.Json.AspNetCore.csproj" />
+		<Project Path="src/Integrations/AspNetCore/Jakar.Json.OpenApi.Tests/Jakar.Json.OpenApi.Tests.csproj" />
+		<Project Path="src/Integrations/AspNetCore/Jakar.Json.OpenApi/Jakar.Json.OpenApi.csproj" />
+		<Project Path="src/Integrations/AspNetCore/Jakar.Json.SignalR.Tests/Jakar.Json.SignalR.Tests.csproj" />
+		<Project Path="src/Integrations/AspNetCore/Jakar.Json.SignalR/Jakar.Json.SignalR.csproj" />
+		<Project Path="src/Integrations/AspNetCore/Jakar.Json.Tests.WebApi/Jakar.Json.Tests.WebApi.csproj" />
+	</Folder>
+	<Folder Name="/Integrations/Caching/">
+		<Project Path="src/Integrations/Caching/Jakar.Json.Caching.Tests/Jakar.Json.Caching.Tests.csproj" />
+		<Project Path="src/Integrations/Caching/Jakar.Json.Caching/Jakar.Json.Caching.csproj" />
+		<Project Path="src/Integrations/Caching/Jakar.Json.FusionCache.Tests/Jakar.Json.FusionCache.Tests.csproj" />
+		<Project Path="src/Integrations/Caching/Jakar.Json.FusionCache/Jakar.Json.FusionCache.csproj" />
+		<Project Path="src/Integrations/Caching/Jakar.Json.StackExchangeRedis.Tests/Jakar.Json.StackExchangeRedis.Tests.csproj" />
+		<Project Path="src/Integrations/Caching/Jakar.Json.StackExchangeRedis/Jakar.Json.StackExchangeRedis.csproj" />
+	</Folder>
+	<Folder Name="/Integrations/Cloud/">
+		<Project Path="src/Integrations/Cloud/Jakar.Json.AwsLambda.Tests/Jakar.Json.AwsLambda.Tests.csproj" />
+		<Project Path="src/Integrations/Cloud/Jakar.Json.AwsLambda/Jakar.Json.AwsLambda.csproj" />
+		<Project Path="src/Integrations/Cloud/Jakar.Json.AzureCore.Tests/Jakar.Json.AzureCore.Tests.csproj" />
+		<Project Path="src/Integrations/Cloud/Jakar.Json.AzureCore/Jakar.Json.AzureCore.csproj" />
+	</Folder>
+	<Folder Name="/Integrations/Database/">
+		<Project Path="src/Integrations/Database/Jakar.Json.Cosmos.Tests/Jakar.Json.Cosmos.Tests.csproj" />
+		<Project Path="src/Integrations/Database/Jakar.Json.Cosmos/Jakar.Json.Cosmos.csproj" />
+		<Project Path="src/Integrations/Database/Jakar.Json.Dapper.Tests/Jakar.Json.Dapper.Tests.csproj" />
+		<Project Path="src/Integrations/Database/Jakar.Json.Dapper/Jakar.Json.Dapper.csproj" />
+		<Project Path="src/Integrations/Database/Jakar.Json.EntityFrameworkCore.Tests/Jakar.Json.EntityFrameworkCore.Tests.csproj" />
+		<Project Path="src/Integrations/Database/Jakar.Json.EntityFrameworkCore/Jakar.Json.EntityFrameworkCore.csproj" />
+		<Project Path="src/Integrations/Database/Jakar.Json.Marten.Tests/Jakar.Json.Marten.Tests.csproj" />
+		<Project Path="src/Integrations/Database/Jakar.Json.Marten/Jakar.Json.Marten.csproj" />
+	</Folder>
+	<Folder Name="/Integrations/Http/">
+		<Project Path="src/Integrations/Http/Jakar.Json.Flurl.Tests/Jakar.Json.Flurl.Tests.csproj" />
+		<Project Path="src/Integrations/Http/Jakar.Json.Flurl/Jakar.Json.Flurl.csproj" />
+		<Project Path="src/Integrations/Http/Jakar.Json.GraphQLClient.Tests/Jakar.Json.GraphQLClient.Tests.csproj" />
+		<Project Path="src/Integrations/Http/Jakar.Json.GraphQLClient/Jakar.Json.GraphQLClient.csproj" />
+		<Project Path="src/Integrations/Http/Jakar.Json.Http.Tests/Jakar.Json.Http.Tests.csproj" />
+		<Project Path="src/Integrations/Http/Jakar.Json.Http/Jakar.Json.Http.csproj" />
+		<Project Path="src/Integrations/Http/Jakar.Json.Refit.Tests/Jakar.Json.Refit.Tests.csproj" />
+		<Project Path="src/Integrations/Http/Jakar.Json.Refit/Jakar.Json.Refit.csproj" />
+		<Project Path="src/Integrations/Http/Jakar.Json.RestSharp.Tests/Jakar.Json.RestSharp.Tests.csproj" />
+		<Project Path="src/Integrations/Http/Jakar.Json.RestSharp/Jakar.Json.RestSharp.csproj" />
+	</Folder>
+	<Folder Name="/Integrations/Logging/">
+		<Project Path="src/Integrations/Logging/Jakar.Json.Logging.Tests/Jakar.Json.Logging.Tests.csproj" />
+		<Project Path="src/Integrations/Logging/Jakar.Json.Logging/Jakar.Json.Logging.csproj" />
+		<Project Path="src/Integrations/Logging/Jakar.Json.Serilog.Tests/Jakar.Json.Serilog.Tests.csproj" />
+		<Project Path="src/Integrations/Logging/Jakar.Json.Serilog/Jakar.Json.Serilog.csproj" />
+	</Folder>
+	<Folder Name="/Integrations/Messaging/">
+		<Project Path="src/Integrations/Messaging/Jakar.Json.Cap.Tests/Jakar.Json.Cap.Tests.csproj" />
+		<Project Path="src/Integrations/Messaging/Jakar.Json.Cap/Jakar.Json.Cap.csproj" />
+		<Project Path="src/Integrations/Messaging/Jakar.Json.EasyNetQ.Tests/Jakar.Json.EasyNetQ.Tests.csproj" />
+		<Project Path="src/Integrations/Messaging/Jakar.Json.EasyNetQ/Jakar.Json.EasyNetQ.csproj" />
+		<Project Path="src/Integrations/Messaging/Jakar.Json.Kafka.Tests/Jakar.Json.Kafka.Tests.csproj" />
+		<Project Path="src/Integrations/Messaging/Jakar.Json.Kafka/Jakar.Json.Kafka.csproj" />
+		<Project Path="src/Integrations/Messaging/Jakar.Json.MassTransit.Tests/Jakar.Json.MassTransit.Tests.csproj" />
+		<Project Path="src/Integrations/Messaging/Jakar.Json.MassTransit/Jakar.Json.MassTransit.csproj" />
+		<Project Path="src/Integrations/Messaging/Jakar.Json.NServiceBus.Tests/Jakar.Json.NServiceBus.Tests.csproj" />
+		<Project Path="src/Integrations/Messaging/Jakar.Json.NServiceBus/Jakar.Json.NServiceBus.csproj" />
+		<Project Path="src/Integrations/Messaging/Jakar.Json.Rebus.Tests/Jakar.Json.Rebus.Tests.csproj" />
+		<Project Path="src/Integrations/Messaging/Jakar.Json.Rebus/Jakar.Json.Rebus.csproj" />
+		<Project Path="src/Integrations/Messaging/Jakar.Json.Wolverine.Tests/Jakar.Json.Wolverine.Tests.csproj" />
+		<Project Path="src/Integrations/Messaging/Jakar.Json.Wolverine/Jakar.Json.Wolverine.csproj" />
+	</Folder>
+	<Folder Name="/Integrations/Search/">
+		<Project Path="src/Integrations/Search/Jakar.Json.Elasticsearch.Tests/Jakar.Json.Elasticsearch.Tests.csproj" />
+		<Project Path="src/Integrations/Search/Jakar.Json.Elasticsearch/Jakar.Json.Elasticsearch.csproj" />
+		<Project Path="src/Integrations/Search/Jakar.Json.OpenSearch.Tests/Jakar.Json.OpenSearch.Tests.csproj" />
+		<Project Path="src/Integrations/Search/Jakar.Json.OpenSearch/Jakar.Json.OpenSearch.csproj" />
+	</Folder>
+	<Folder Name="/Integrations/System.Text.Json/">
+		<Project Path="src/Integrations/System.Text.Json/Jakar.Json.SystemTextJson.Tests/Jakar.Json.SystemTextJson.Tests.csproj" />
+		<Project Path="src/Integrations/System.Text.Json/Jakar.Json.SystemTextJson/Jakar.Json.SystemTextJson.csproj" />
+	</Folder>
+	<Folder Name="/Integrations/Workflows/">
+		<Project Path="src/Integrations/Workflows/Jakar.Json.DurableTask.Tests/Jakar.Json.DurableTask.Tests.csproj" />
+		<Project Path="src/Integrations/Workflows/Jakar.Json.DurableTask/Jakar.Json.DurableTask.csproj" />
+		<Project Path="src/Integrations/Workflows/Jakar.Json.Quartz.Tests/Jakar.Json.Quartz.Tests.csproj" />
+		<Project Path="src/Integrations/Workflows/Jakar.Json.Quartz/Jakar.Json.Quartz.csproj" />
+		<Project Path="src/Integrations/Workflows/Jakar.Json.Temporal.Tests/Jakar.Json.Temporal.Tests.csproj" />
+		<Project Path="src/Integrations/Workflows/Jakar.Json.Temporal/Jakar.Json.Temporal.csproj" />
+	</Folder>
+	<Folder Name="/Shared/">
+		<File Path="src/Shared/GlobalUsings.cs" />
+		<File Path="src/Shared/Integration.props" />
+		<File Path="src/Shared/JakarJson.props" />
+		<File Path="src/Shared/JsonModels.cs" />
+		<File Path="src/Shared/PooledBufferWriter.cs" />
+		<File Path="src/Shared/Tests.props" />
+	</Folder>
+	<Folder Name="/Shared/TestHosting/">
+		<File Path="src/Shared/TestHosting/LoopbackServer.cs" />
+	</Folder>
+	<Folder Name="/Shared/TestModels/">
+		<File Path="src/Shared/TestModels/Models.cs" />
+		<File Path="src/Shared/TestModels/Segments.cs" />
+	</Folder>
+	<Folder Name="/Solution Items/">
+		<File Path=".editorconfig" />
+		<File Path="Directory.Packages.props" />
+		<File Path="INTEGRATIONS.md" />
+		<File Path="LICENSE.txt" />
+		<File Path="nuget.config" />
+		<File Path="README.md" />
+		<File Path=".github/workflows/ci.yml" />
+		<File Path=".github/workflows/publish.yml" />
+	</Folder>
+	<Project Path="src/AotCompatibility.TestApp/AotCompatibility.TestApp.csproj" />
+	<Project Path="src/Jakar.Json/Jakar.Json.csproj" />
+	<Project Path="src/Jakar.Json.Benchmarks/Jakar.Json.Benchmarks.csproj" />
+	<Project Path="src/Jakar.Json.Generator/Jakar.Json.Generator.csproj" />
+	<Project Path="src/Jakar.Json.Generator.CodeFixes/Jakar.Json.Generator.CodeFixes.csproj" />
+	<Project Path="src/Jakar.Json.Generator.Tests/Jakar.Json.Generator.Tests.csproj" />
+	<Project Path="src/Jakar.Json.Tests/Jakar.Json.Tests.csproj" />
 </Solution>
