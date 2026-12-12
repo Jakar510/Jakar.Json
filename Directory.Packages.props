@@ -21,8 +21,8 @@
     <PackageVersion Include="Flurl.Http" Version="4.0.2" />
     <PackageVersion Include="GraphQL.Client" Version="6.1.0" />
     <PackageVersion Include="GraphQL.Client.Serializer.SystemTextJson" Version="6.1.0" />
-    <PackageVersion Include="Jakar.Json" Version="10.3.0" />
-    <PackageVersion Include="Jakar.Spans" Version="10.1.0" />
+    <PackageVersion Include="Jakar.Json" Version="11.1.0" />
+    <PackageVersion Include="Jakar.Spans" Version="11.1.0" />
     <PackageVersion Include="JetBrains.Annotations" Version="2026.2.0" />
     <PackageVersion Include="Marten" Version="9.51.0" />
     <PackageVersion Include="MassTransit" Version="9.2.3" />
@@ -30,9 +30,9 @@
     <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.13" />
     <PackageVersion Include="Microsoft.AspNetCore.SignalR.Protocols.Json" Version="10.0.13" />
     <PackageVersion Include="Microsoft.Azure.Cosmos" Version="3.63.2" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.9.0" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.9.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.12.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.12.0" />
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.13" />
     <PackageVersion Include="Microsoft.DurableTask.Abstractions" Version="1.27.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.13" />

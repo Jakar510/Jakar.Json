@@ -2,7 +2,7 @@
 	<!-- Jakar.Json vs System.Text.Json (source generated) vs Newtonsoft.Json. Run: dotnet run -c Release, then pick JakarJson_Benchmarks (or pass a BenchmarkDotNet filter). -->
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<LangVersion>latest</LangVersion>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>disable</ImplicitUsings>

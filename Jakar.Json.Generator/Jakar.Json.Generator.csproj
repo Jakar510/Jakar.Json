@@ -14,8 +14,8 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- Pinned to an older Roslyn on purpose: the generator then loads in any compiler at least this new (.NET 9 SDK / VS 17.12+). -->
-		<PackageReference Include="Microsoft.CodeAnalysis.CSharp" VersionOverride="5.9.0" PrivateAssets="all" />
+		<!-- Roslyn 5.12, as the .NET 11 SDK ships it: Jakar.Json targets net11.0, so every consumer builds with that SDK or newer. 5.12 has the C# 15 symbol APIs (unions, closed types). -->
+		<PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
 		<PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
 	</ItemGroup>
 

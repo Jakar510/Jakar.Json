@@ -1,13 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<LangVersion>latest</LangVersion>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>disable</ImplicitUsings>
 		<!-- Jakar.Json's own types use the Jakar.Json namespace; [JsonModel] stays in Jakar.Extensions. -->
 		<RootNamespace>Jakar.Json</RootNamespace>
 		<AssemblyName>Jakar.Json</AssemblyName>
-		<Version>10.3.0</Version>
+		<Version>11.1.0</Version>
 		<Title>Jakar.Json</Title>
 		<PackageId>Jakar.Json</PackageId>
 		<Authors>Tyler Stegmaier</Authors>
