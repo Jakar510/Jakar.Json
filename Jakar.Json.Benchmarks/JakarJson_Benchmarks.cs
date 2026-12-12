@@ -370,7 +370,10 @@ public class JakarJson_Benchmarks
 
     [Benchmark] [BenchmarkCategory("DOM")] public decimal NewtonsoftJObject_SumPrices()
     {
-        JObject root = JObject.Parse(__json);
+        // Decimal parsing, like the other libraries: JObject.Parse reads floats as double, which then converts to a decimal that's off in the last digits.
+        using JsonTextReader reader = new(new StringReader(__json)) { FloatParseHandling = FloatParseHandling.Decimal };
+
+        JObject root = JObject.Load(reader);
         decimal sum  = 0;
         foreach ( JToken line in (JArray)root["Lines"]! ) { sum += (decimal)line["Price"]!; }
 
