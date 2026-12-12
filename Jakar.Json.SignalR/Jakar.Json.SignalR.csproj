@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Version>11.1.0</Version>
+		<Version>11.2.0</Version>
 		<Description>Jakar.Json for SignalR's JSON hub protocol: hub method arguments and results of [JsonModel] types are written and read by Jakar.Json, on servers and .NET clients alike.</Description>
 		<PackageTags>json signalr realtime websockets hub-protocol source-generator</PackageTags>
-		<PackageReleaseNotes>11.1.0: targets .NET 11 (net11.0), built against Jakar.Json 11.1.0. 10.2.0: built against Jakar.Json 10.2.0, whose writers take a ref TWriter; 10.1.0 calls the removed IBufferWriter overloads and throws MissingMethodException with Jakar.Json 10.2.0. 10.1.0: initial release.</PackageReleaseNotes>
+		<PackageReleaseNotes>11.2.0: BREAKING: requires Microsoft.AspNetCore.SignalR.Protocols.Json 11.0.1. 11.1.0: targets .NET 11 (net11.0), built against Jakar.Json 11.1.0. 10.2.0: built against Jakar.Json 10.2.0, whose writers take a ref TWriter; 10.1.0 calls the removed IBufferWriter overloads and throws MissingMethodException with Jakar.Json 10.2.0. 10.1.0: initial release.</PackageReleaseNotes>
 	</PropertyGroup>
 
 	<Import Project="..\Shared\Integration.props" />

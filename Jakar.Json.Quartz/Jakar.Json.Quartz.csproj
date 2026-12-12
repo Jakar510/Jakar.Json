@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Version>11.1.0</Version>
+		<Version>11.1.1</Version>
 		<Description>Jakar.Json for Quartz.NET job data: store [JsonModel] values in a JobDataMap as Jakar.Json text and read them back - what Quartz' persistent stores require for structured values, with any serializer.</Description>
 		<PackageTags>json quartz scheduler jobs jobdatamap persistent-store source-generator</PackageTags>
-		<PackageReleaseNotes>11.1.0: targets .NET 11 (net11.0), built against Jakar.Json 11.1.0. 10.2.0: built against Jakar.Json 10.2.0, whose writers take a ref TWriter; 10.1.0 calls the removed IBufferWriter overloads and throws MissingMethodException with Jakar.Json 10.2.0. 10.1.0: initial release.</PackageReleaseNotes>
+		<PackageReleaseNotes>11.1.1: built against Quartz 4.10.0. 11.1.0: targets .NET 11 (net11.0), built against Jakar.Json 11.1.0. 10.2.0: built against Jakar.Json 10.2.0, whose writers take a ref TWriter; 10.1.0 calls the removed IBufferWriter overloads and throws MissingMethodException with Jakar.Json 10.2.0. 10.1.0: initial release.</PackageReleaseNotes>
 	</PropertyGroup>
 
 	<Import Project="..\Shared\Integration.props" />

@@ -2,6 +2,8 @@
 // 10/17/2026
 
 using System.Net;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -32,6 +34,10 @@ public sealed class RefitTests
     private IOrdersApi     __api    = null!;
 
 
+    // Refit 18 builds no System.Text.Json metadata by reflection: the fallback needs a resolver (or a JsonSerializerContext) for the non-Jakar.Json types.
+    private static SystemTextJsonContentSerializer StjFallback() => new(new JsonSerializerOptions(JsonSerializerDefaults.Web) { TypeInfoResolver = new DefaultJsonTypeInfoResolver() });
+
+
     [OneTimeSetUp] public async Task StartAsync()
     {
         __server = await LoopbackServer.StartAsync(static app =>
@@ -48,7 +54,7 @@ public sealed class RefitTests
                                                    });
 
         __client = __server.CreateClient();
-        __api    = RestService.For<IOrdersApi>(__client, new RefitSettings().UseJakarJson());
+        __api    = RestService.ForGenerated<IOrdersApi>(__client, new RefitSettings { ContentSerializer = StjFallback() }.UseJakarJson());
     }
 
     [OneTimeTearDown] public async Task StopAsync()
@@ -73,12 +79,26 @@ public sealed class RefitTests
 
     [Test] public void ToHttpContent_ModelsAreJakarJson_OthersFallBack()
     {
-        JakarJsonContentSerializer serializer = new();
+        JakarJsonContentSerializer serializer = new(StjFallback());
 
         Assert.Multiple(() =>
                         {
                             Assert.That(serializer.ToHttpContent(Samples.Order()),      Is.InstanceOf<Jakar.Json.Http.JakarJsonContent>());
                             Assert.That(serializer.ToHttpContent(new PlainDto("x")),    Is.Not.InstanceOf<Jakar.Json.Http.JakarJsonContent>());
+                        });
+    }
+
+
+    [Test] public void DeserializeFromString_ModelsAreJakarJson_OthersFallBack()
+    {
+        JakarJsonContentSerializer serializer = new(StjFallback());
+        string                     order      = new StreamReader(serializer.ToHttpContent(Samples.Order(5)).ReadAsStream()).ReadToEnd();
+
+        Assert.Multiple(() =>
+                        {
+                            Assert.That(serializer.DeserializeFromString<Order>(order),               Is.EqualTo(Samples.Order(5)));
+                            Assert.That(serializer.DeserializeFromString<PlainDto>("{\"name\":\"x\"}"), Is.EqualTo(new PlainDto("x")));
+                            Assert.That(serializer.NameStyle,                                         Is.EqualTo(ContentSerializerNameStyle.SystemTextJson));
                         });
     }
 
