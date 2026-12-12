@@ -21,6 +21,27 @@ internal sealed class KnownTypes( Compilation compilation, System.Threading.Canc
 
     private readonly Dictionary<ITypeSymbol, bool> __capable = new(SymbolEqualityComparer.Default);
 
+    /// <summary> Every named type this compilation declares, nested ones included: the cases of a closed hierarchy are among them. Built on first use. </summary>
+    public IReadOnlyList<INamedTypeSymbol> SourceTypes => field ??= CollectTypes(compilation.Assembly.GlobalNamespace);
+
+    private static List<INamedTypeSymbol> CollectTypes( INamespaceSymbol root )
+    {
+        List<INamedTypeSymbol>   types   = [];
+        Stack<INamespaceOrTypeSymbol> pending = new([root]);
+
+        while ( pending.Count > 0 )
+        {
+            foreach ( ISymbol member in pending.Pop().GetMembers() )
+            {
+                if ( member is INamespaceOrTypeSymbol container ) { pending.Push(container); }
+
+                if ( member is INamedTypeSymbol type ) { types.Add(type); }
+            }
+        }
+
+        return types;
+    }
+
     public readonly INamedTypeSymbol? SpanFormattable   = compilation.GetTypeByMetadataName("System.ISpanFormattable");
     public readonly INamedTypeSymbol? SpanParsable      = compilation.GetTypeByMetadataName("System.ISpanParsable`1");
     public readonly INamedTypeSymbol? Comparable        = compilation.GetTypeByMetadataName("System.IComparable`1");
@@ -265,6 +286,9 @@ internal static class TypeShapes
 
         if ( known.IsModel(type) ) { return Simple(ShapeKind.Model); }
 
+        // A union ([JsonModel] on one is a model, above): one of its case types, by a converter generated per union.
+        if ( type is INamedTypeSymbol { IsUnion: true } unionType ) { return UnionShape(unionType, name, nullable, known, depth); }
+
         if ( known.IsParsable(type) ) { return Simple(ShapeKind.Parsable); }
 
         return TypeShape.Unsupported(name, "it isn't a [JsonModel] type Jakar.Json implements, a supported BCL type or collection, an IJsonCollection<TSelf, T>, or ISpanFormattable + ISpanParsable");
@@ -295,6 +319,83 @@ internal static class TypeShapes
                                         : ShapeKind.Map
                          };
         }
+    }
+
+
+    /// <summary> A union's shape, or why it's unsupported (an unsupported case type, or two cases with the same name). </summary>
+    private static TypeShape UnionShape( INamedTypeSymbol type, string name, bool nullable, KnownTypes known, int depth )
+    {
+        UnionInfo? info = UnionInfoFor(type, known, depth, out string? reason);
+
+        return info is null
+                   ? TypeShape.Unsupported(name, reason!)
+                   : new TypeShape(ShapeKind.Union, name, type.IsReferenceType, nullable, null, null, MapKind.None, null, false, null) { Union = info };
+    }
+
+
+    /// <summary>
+    ///     A union's cases: the types of its public single-parameter constructors (a <c>union</c> declaration has one per case; a hand-written <c>[Union]</c> type declares them).
+    ///     Tagged by their C# names (<c>Cat</c>, <c>int</c>, <c>List&lt;string&gt;</c>). <see langword="null"/>, with <paramref name="reason"/>, when a case isn't supported.
+    /// </summary>
+    public static UnionInfo? UnionInfoFor( INamedTypeSymbol type, KnownTypes known, int depth, out string? reason )
+    {
+        reason = null;
+
+        List<ITypeSymbol> caseTypes = [];
+
+        foreach ( IMethodSymbol constructor in type.InstanceConstructors )
+        {
+            if ( constructor.DeclaredAccessibility != Accessibility.Public || constructor.Parameters.Length != 1 ) { continue; }
+
+            ITypeSymbol parameter = constructor.Parameters[0].Type;
+            if ( SymbolEqualityComparer.Default.Equals(parameter.WithNullableAnnotation(NullableAnnotation.None), type.WithNullableAnnotation(NullableAnnotation.None)) ) { continue; } // a copy constructor
+
+            if ( !caseTypes.Any(existing => SymbolEqualityComparer.Default.Equals(existing, parameter)) ) { caseTypes.Add(parameter); }
+        }
+
+        if ( caseTypes.Count == 0 )
+        {
+            reason = "it's a union without public single-parameter constructors, so it has no case Jakar.Json can construct";
+            return null;
+        }
+
+        List<(ITypeSymbol Type, UnionCaseInfo Case)> cases = [];
+        HashSet<string>                              tags  = new(System.StringComparer.Ordinal);
+
+        foreach ( ITypeSymbol caseType in caseTypes )
+        {
+            TypeShape shape = Analyze(caseType, known, depth + 1);
+
+            if ( shape.Kind == ShapeKind.Unsupported )
+            {
+                reason = $"its case '{shape.TypeName}' isn't supported: {shape.Reason}";
+                return null;
+            }
+
+            // Matched by its underlying type: a pattern can't name T?, and a boxed T? is a T.
+            ITypeSymbol pattern = caseType is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullableCase
+                                      ? nullableCase.TypeArguments[0]
+                                      : caseType.WithNullableAnnotation(NullableAnnotation.NotAnnotated);
+
+            string tag = pattern.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat);
+
+            if ( !tags.Add(tag) )
+            {
+                reason = $"two of its cases are named '{tag}', so a tagged case couldn't be read back";
+                return null;
+            }
+
+            cases.Add(( pattern, new UnionCaseInfo(shape, tag, Name(pattern)) ));
+        }
+
+        // A case before every case it converts to, so the narrower pattern is tested first (and the switch compiles: a broader one would subsume it).
+        List<UnionCaseInfo> ordered = cases.Select((c, index) => ( c.Case, Index: index, Wider: cases.Count(other => !SymbolEqualityComparer.Default.Equals(other.Type, c.Type) && known.Compilation.HasImplicitConversion(c.Type, other.Type)) ))
+                                           .OrderByDescending(static c => c.Wider)
+                                           .ThenBy(static c => c.Index)
+                                           .Select(static c => c.Case)
+                                           .ToList();
+
+        return new UnionInfo(type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), MetadataName(type) + string.Concat(type.TypeArguments.Select(static a => "_" + a.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat))), type.IsValueType, new EquatableArray<UnionCaseInfo>(ordered));
     }
 
 

@@ -88,8 +88,37 @@ public static class JakarJsonChecks
                                          } );
 
         yield return ( "Jakar.Json malformed input", () => !Order.TryFromJson("{\"id\":", out _) );
+
+        yield return ( "Jakar.Json unions", () =>
+                                            {
+                                                Payment card = new Card("4242");
+                                                Payment cash = 12.5m;
+                                                return Payment.FromJson(card.ToJson()).Value is Card { Last4: "4242" } && Payment.FromJson(cash.ToJson()).Value is 12.5m && Receipt.FromJson(new Receipt { Paid = card }.ToJson()).Paid.Value is Card;
+                                            } );
+
+        yield return ( "Jakar.Json closed hierarchy", () => Vehicle.FromJson(new Truck { Axles = 3 }.ToJson()) is Truck { Axles: 3 } );
     }
 
     private static T Parse<T>( string text )
         where T : ISpanParsable<T> => T.Parse(text, null);
+}
+
+
+
+[JsonModel] public sealed partial record Card( string Last4 );
+
+/// <summary> A C# 15 union with [JsonModel]: untagged (an object or a number). </summary>
+[JsonModel] public partial union Payment( Card, decimal );
+
+[JsonModel] public sealed partial class Receipt
+{
+    public Payment Paid { get; set; }
+}
+
+/// <summary> A C# 15 closed hierarchy: its cases are found without [JsonDerived]. </summary>
+[JsonModel] public closed partial class Vehicle;
+
+[JsonModel] public sealed partial class Truck : Vehicle
+{
+    public int Axles { get; set; }
 }

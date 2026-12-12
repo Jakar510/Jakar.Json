@@ -332,3 +332,67 @@ public static partial class Outer
 {
     [JsonModel(Naming = JsonNaming.KebabCaseLower)] public sealed partial record Inner( string FirstValue, int? SecondValue );
 }
+
+
+
+// ─── Unions (C# 15) ──────────────────────────────────────────────────────────
+
+
+
+[JsonModel] public sealed partial record Tabby( string Name );
+
+[JsonModel] public sealed partial record Hound( string Name, int Age );
+
+/// <summary> Untagged: every case writes a different kind of JSON value. </summary>
+public union Scalar( int, string, Tabby );
+
+/// <summary> Tagged: both cases are objects. </summary>
+public union Critter( Tabby, Hound );
+
+/// <summary> Tagged: a double writes NaN as a string, like the string case. </summary>
+public union Measure( double, string );
+
+public union Result<T>( T, string );
+
+/// <summary> [JsonModel] on the union itself: it's IJsonSerializable, with ToJson / FromJson. </summary>
+[JsonModel] public partial union Shape( Tabby, double[], bool );
+
+
+
+[JsonModel]
+public sealed partial class UnionHolder
+{
+    public Scalar                     Scalar  { get; set; }
+    public Critter                    Animal  { get; set; }
+    public Critter?                   Maybe   { get; set; }
+    public Measure                    Measure { get; set; }
+    public Result<Hound>              Result  { get; set; }
+    public List<Scalar>               Many    { get; set; } = [];
+    public Dictionary<string, Critter> ByName  { get; set; } = [];
+}
+
+
+
+// ─── Closed hierarchies (C# 15): the cases are found without [JsonDerived] ────
+
+
+
+[JsonModel(Discriminator = "kind")]
+public closed partial class Vehicle
+{
+    public string Make { get; set; } = "";
+}
+
+
+
+[JsonModel] public sealed partial class Car : Vehicle
+{
+    public int Doors { get; set; }
+}
+
+
+
+[JsonModel] public sealed partial class Bike : Vehicle
+{
+    public bool Electric { get; set; }
+}

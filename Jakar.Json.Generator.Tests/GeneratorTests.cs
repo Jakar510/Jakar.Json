@@ -247,6 +247,77 @@ public sealed class GeneratorTests
         Assert.That(result.Source("A."),         Does.Not.Contain("Skipped"));
     }
 
+    // ─── C# 15 ───────────────────────────────────────────────────────────────
+
+    [Test] public void Unions_TaggedOnlyWhenCasesOverlap()
+    {
+        Result result = Run(PRELUDE +
+                            """
+                            [JsonModel] public sealed partial record Cat( string Name );
+                            [JsonModel] public sealed partial record Dog( string Name );
+
+                            public union Mixed( int, string, Cat );
+                            public union Pets( Cat, Dog );
+                            public union Numbers( int, long );
+
+                            [JsonModel] public sealed partial class A { public Mixed M { get; set; } public Pets P { get; set; } public Numbers N { get; set; } }
+                            """);
+
+        Assert.That(result.CompileErrors,        Is.Empty, string.Join("\n", result.CompileErrors));
+        Assert.That(result.GeneratorDiagnostics, Is.Empty, string.Join("\n", result.GeneratorDiagnostics));
+
+        string unions = result.Source("Jakar.Json.Unions");
+        Assert.That(unions, Does.Contain("Untagged union of int, string, Cat"));
+        Assert.That(unions, Does.Contain("Tagged union of Cat, Dog"));
+        Assert.That(unions, Does.Contain("Tagged union of int, long"), "two numbers");
+        Assert.That(unions, Does.Contain("case long __case").And.Contain("case int __case"));
+    }
+
+    [Test] public void Unions_HandWrittenUnionType()
+    {
+        Result result = Run(PRELUDE +
+                            """
+                            [System.Runtime.CompilerServices.Union]
+                            public sealed class Either : System.Runtime.CompilerServices.IUnion
+                            {
+                                public Either( int value ) => Value = value;
+                                public Either( string value ) => Value = value;
+                                public object? Value { get; }
+                            }
+
+                            [JsonModel] public sealed partial class A { public Either? E { get; set; } }
+                            """);
+
+        Assert.That(result.CompileErrors, Is.Empty, string.Join("\n", result.CompileErrors));
+        Assert.That(result.Source("Jakar.Json.Unions"), Does.Contain("Untagged union of int, string"));
+        Assert.That(result.Source("A."),               Does.Contain("JsonNullableReferenceConverter<global::Either"), "a class union is nullable like any class");
+    }
+
+    [Test] public void Unions_UnsupportedCase_IsReportedOnTheMember()
+    {
+        Result result = Run(PRELUDE + "public union U( int, System.Action ); [JsonModel] public sealed partial class A { public U Value { get; set; } }");
+        Assert.That(result.GeneratorDiagnostics.Select(static d => d.GetMessage()), Has.Some.Contains("its case"));
+    }
+
+    [Test] public void JsonModel_OnAUnion()
+    {
+        Result result = Run(PRELUDE + "[JsonModel] public sealed partial record Cat( string Name ); [JsonModel] public partial union Pet( Cat, int );");
+
+        Assert.That(result.CompileErrors,        Is.Empty, string.Join("\n", result.CompileErrors));
+        Assert.That(result.GeneratorDiagnostics, Is.Empty, string.Join("\n", result.GeneratorDiagnostics));
+        Assert.That(result.Source("Pet."),       Does.Contain("partial union Pet : global::Jakar.Json.IJsonSerializable<global::Pet>"));
+    }
+
+    [Test] public void ClosedHierarchy_CasesNeedJsonModel()
+    {
+        Result ok = Run(PRELUDE + "[JsonModel] public closed partial class S; [JsonModel] public sealed partial class A : S; [JsonModel] public sealed partial class B : S;");
+        Assert.That(ok.CompileErrors,      Is.Empty, string.Join("\n", ok.CompileErrors));
+        Assert.That(ok.Source("S."),       Does.Contain("case global::A __derived").And.Contain("case global::B __derived"));
+
+        Result missing = Run(PRELUDE + "[JsonModel] public closed partial class S; [JsonModel] public sealed partial class A : S; public sealed class B : S;");
+        Assert.That(missing.Ids, Does.Contain("JJSON014"));
+    }
+
     [Test] public void JsonOverflow_NeedsAJNodeBag()
     {
         Result result = Run(PRELUDE + "[JsonModel] public sealed partial class A { [JsonOverflow] public Dictionary<string, string>? Rest { get; set; } }");

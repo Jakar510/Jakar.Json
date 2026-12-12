@@ -59,11 +59,27 @@ internal static class ModelExtractor
         Settings settings      = Settings.From(attribute);
         string   discriminator = attribute.NamedArguments.FirstOrDefault(static a => a.Key == "Discriminator").Value.Value as string ?? "$type";
 
+        // ─── A union: its JSON is its cases', so it has no members and no constructor to choose ────
+        UnionInfo? union = null;
+
+        if ( symbol.IsUnion )
+        {
+            union = TypeShapes.UnionInfoFor(symbol, known, 0, out string? reason);
+
+            if ( union is null )
+            {
+                diagnostics.Add(DiagnosticInfo.Create(JsonDiagnostics.UnsupportedMember, attributeLocation, displayName, displayName, reason ?? ""));
+                fatal = true;
+            }
+        }
+
         // ─── Members ─────────────────────────────────────────────────────────
-        List<MemberInfo> members = CollectMembers(symbol, known, diagnostics, ref fatal, token);
+        List<MemberInfo> members = symbol.IsUnion
+                                       ? []
+                                       : CollectMembers(symbol, known, diagnostics, ref fatal, token);
 
         // ─── Construction ────────────────────────────────────────────────────
-        ConstructionInfo construction = symbol.IsAbstract
+        ConstructionInfo construction = symbol.IsAbstract || symbol.IsUnion
                                             ? new ConstructionInfo(ConstructionKind.None, EquatableArray<ParameterInfo>.Empty, false)
                                             : ChooseConstructor(symbol, members, attributeLocation, diagnostics, ref fatal, token);
 
@@ -95,7 +111,7 @@ internal static class ModelExtractor
 
         // ─── Polymorphism ────────────────────────────────────────────────────
         List<DerivedInfo> derived = CollectDerived(symbol, known, attributeLocation, diagnostics, ref fatal);
-        DerivedInfo?      ownTag  = FindOwnTag(symbol);
+        DerivedInfo?      ownTag  = FindOwnTag(symbol, known);
 
         bool hasSerializableBase = false;
 
@@ -131,7 +147,8 @@ internal static class ModelExtractor
                    AttributeLocation   = attributeLocation,
                    Diagnostics         = new EquatableArray<DiagnosticInfo>(diagnostics),
                    IsFatal             = fatal,
-                   Registrable         = IsRegistrable(symbol)
+                   Registrable         = IsRegistrable(symbol),
+                   Union               = union
                };
     }
 
@@ -602,6 +619,31 @@ internal static class ModelExtractor
             found.Add(( derivedType, tag ));
         }
 
+        // A closed hierarchy (C# 15 'closed class') without [JsonDerived]: its concrete descendants are all known here, each tagged with its type name.
+        if ( symbol.IsClosed && !HasDerivedAttributes(symbol) )
+        {
+            foreach ( INamedTypeSymbol descendant in known.SourceTypes )
+            {
+                if ( descendant.IsAbstract || !DerivesFrom(descendant, symbol) ) { continue; }
+
+                if ( !known.IsModel(descendant) )
+                {
+                    diagnostics.Add(DiagnosticInfo.Create(JsonDiagnostics.InvalidDerived, location, $"'{descendant.Name}' derives from the closed type '{symbol.Name}', so it's one of its cases, and needs [JsonModel] too (or list the cases with [JsonDerived])"));
+                    fatal = true;
+                    continue;
+                }
+
+                if ( found.Any(f => f.Tag == descendant.Name) )
+                {
+                    diagnostics.Add(DiagnosticInfo.Create(JsonDiagnostics.InvalidDerived, location, $"Two types derived from the closed type '{symbol.Name}' are named '{descendant.Name}'; name their discriminators with [JsonDerived]"));
+                    fatal = true;
+                    continue;
+                }
+
+                found.Add(( descendant, descendant.Name ));
+            }
+        }
+
         // Most-derived first, so 'value switch' tests the narrowest type first.
         return found.OrderByDescending(static f => Depth(f.Type)).Select(static f => new DerivedInfo(f.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), f.Tag)).ToList();
 
@@ -624,11 +666,19 @@ internal static class ModelExtractor
         return false;
     }
 
-    /// <summary> The nearest base type that lists this type in a [JsonDerived]: (that base's discriminator, this type's tag). </summary>
-    private static DerivedInfo? FindOwnTag( INamedTypeSymbol symbol )
+    private static bool HasDerivedAttributes( INamedTypeSymbol symbol ) => symbol.GetAttributes().Any(static a => a.AttributeClass is not null && TypeShapes.MetadataName(a.AttributeClass) == JsonGenerator.JSON_DERIVED_ATTRIBUTE);
+
+    /// <summary> The nearest base type that lists this type in a [JsonDerived], or a closed [JsonModel] base that lists its descendants itself: (that base's discriminator, this type's tag). </summary>
+    private static DerivedInfo? FindOwnTag( INamedTypeSymbol symbol, KnownTypes known )
     {
         for ( INamedTypeSymbol? current = symbol.BaseType; current is not null; current = current.BaseType )
         {
+            if ( current.IsClosed && !symbol.IsAbstract && !HasDerivedAttributes(current) && known.IsModel(current) )
+            {
+                AttributeData? model = current.GetAttributes().FirstOrDefault(static a => a.AttributeClass is not null && TypeShapes.MetadataName(a.AttributeClass) == JsonGenerator.JSON_MODEL_ATTRIBUTE);
+                return new DerivedInfo(model?.NamedArguments.FirstOrDefault(static a => a.Key == "Discriminator").Value.Value as string ?? "$type", symbol.Name);
+            }
+
             foreach ( AttributeData attribute in current.GetAttributes() )
             {
                 if ( attribute.AttributeClass is null || TypeShapes.MetadataName(attribute.AttributeClass) != JsonGenerator.JSON_DERIVED_ATTRIBUTE || attribute.ConstructorArguments.Length != 2 ) { continue; }
@@ -771,6 +821,7 @@ internal static class ModelExtractor
                          {
                              RecordDeclarationSyntax record when record.ClassOrStructKeyword.IsKind(SyntaxKind.StructKeyword) => "record struct",
                              RecordDeclarationSyntax                                                                          => "record",
+                             UnionDeclarationSyntax                                                                           => "union",
                              StructDeclarationSyntax                                                                          => "struct",
                              InterfaceDeclarationSyntax                                                                       => "interface",
                              _                                                                                                => "class"

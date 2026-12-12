@@ -87,7 +87,8 @@ internal enum ShapeKind : byte
     Dictionary,
     Map,
     Node,
-    Collection // IJsonCollection<TSelf, T>: the collection writes its elements and is built from a span
+    Collection, // IJsonCollection<TSelf, T>: the collection writes its elements and is built from a span
+    Union       // a C# 15 union (or a hand-written [Union] type): one of its case types
 }
 
 
@@ -115,7 +116,7 @@ internal sealed record EnumInfo( string FullyQualifiedName, string MetadataName,
     /// <summary> The generated converter: <c>global::Jakar.Json.Generated.JsonEnums.Ns_Status__1</c>. </summary>
     public string ConverterName => $"global::Jakar.Json.Generated.JsonEnums.{Sanitize(MetadataName)}__{Naming}";
 
-    private static string Sanitize( string name )
+    public static string Sanitize( string name )
     {
         char[] chars = name.ToCharArray();
 
@@ -131,6 +132,43 @@ internal sealed record EnumInfo( string FullyQualifiedName, string MetadataName,
 
 
 /// <summary> How a member's type maps to JSON. Recursive for elements, values and keys. </summary>
+/// <summary> One case of a union: the case type's shape, the name it's tagged with, and the type its value is matched by (<c>T</c> for a <c>T?</c> case). </summary>
+internal sealed record UnionCaseInfo( TypeShape Shape, string Tag, string PatternType );
+
+
+
+/// <summary> A union type and its cases, ordered so that a case comes before any case it converts to (a <c>Dog</c> before an <c>Animal</c>), which is the order they're matched in. </summary>
+internal sealed record UnionInfo( string FullyQualifiedName, string MetadataName, bool IsValueType, EquatableArray<UnionCaseInfo> Cases );
+
+
+
+/// <summary>
+///     A union as one member uses it: its cases' converters (they follow the member's settings), and whether the case is tagged (<c>{"Cat" : {...}}</c>) because two cases could
+///     write the same kind of JSON value. One converter is emitted per distinct use.
+/// </summary>
+/// <param name="CaseKinds"> Per case, the kinds of JSON value it writes (<c>Emitter.JsonKinds</c>): which token selects it when untagged. </param>
+internal sealed record UnionUse( UnionInfo Info, EquatableArray<string> CaseConverters, EquatableArray<int> CaseKinds, bool Tagged )
+{
+    /// <summary> The generated converter: <c>global::Jakar.Json.Generated.JsonUnions.Ns_Pet__1A2B3C4D</c>. </summary>
+    public string ConverterName
+    {
+        get
+        {
+            uint hash = 2166136261; // FNV-1a over what changes the generated code: stable across compilations, unlike string.GetHashCode
+
+            foreach ( char c in ( Tagged ? "T|" : "U|" ) + string.Join("|", CaseConverters) )
+            {
+                hash ^= c;
+                hash *= 16777619;
+            }
+
+            return $"global::Jakar.Json.Generated.JsonUnions.{EnumInfo.Sanitize(Info.MetadataName)}__{hash:X8}";
+        }
+    }
+}
+
+
+
 internal sealed record TypeShape( ShapeKind  Kind,
                                   string     TypeName, // global::-qualified, without a top-level nullable annotation
                                   bool       IsReferenceType,
@@ -142,6 +180,9 @@ internal sealed record TypeShape( ShapeKind  Kind,
                                   bool       IsComparable, // can be sorted (keys, set elements): string, or IComparable<T>
                                   string?    Reason ) // why it's unsupported
 {
+    /// <summary> <see cref="ShapeKind.Union"/>: its cases. </summary>
+    public UnionInfo? Union { get; init; }
+
     public static TypeShape Unsupported( string typeName, string reason ) => new(ShapeKind.Unsupported, typeName, false, false, null, null, MapKind.None, null, false, reason);
 }
 
@@ -248,4 +289,5 @@ internal sealed record ModelInfo
     public required EquatableArray<DiagnosticInfo> Diagnostics         { get; init; }
     public required bool                           IsFatal             { get; init; }
     public required bool                           Registrable         { get; init; } // non-generic and nameable from generated code: listed in the assembly's JsonCodecRegistry initializer
+    public          UnionInfo?                     Union               { get; init; } // [JsonModel] on a union: its JSON is its cases' (no members)
 }

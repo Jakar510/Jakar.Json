@@ -66,6 +66,147 @@ internal static class Emitter
         {
             foreach ( EnumInfo nested in Enums(shape.Element, settings) ) { yield return nested; }
         }
+
+        if ( shape.Union is { } union )
+        {
+            foreach ( UnionCaseInfo unionCase in union.Cases )
+            {
+                foreach ( EnumInfo nested in Enums(unionCase.Shape, settings) ) { yield return nested; }
+            }
+        }
+    }
+
+
+    /// <summary> The union converters the model's code uses, nested ones included. </summary>
+    public static IEnumerable<UnionUse> UnionsUsed( ModelInfo model, Settings defaults )
+    {
+        if ( model.IsFatal ) { yield break; }
+
+        Settings type = defaults.With(model.Settings);
+
+        if ( model.Union is { } own )
+        {
+            foreach ( UnionUse use in Unions(new TypeShape(ShapeKind.Union, own.FullyQualifiedName, false, false, null, null, MapKind.None, null, false, null) { Union = own }, type) ) { yield return use; }
+        }
+
+        foreach ( MemberInfo member in model.Members )
+        {
+            if ( member.Converter is not null || member.IsExtensionData ) { continue; }
+
+            foreach ( UnionUse use in Unions(member.Shape, type.With(member.Settings)) ) { yield return use; }
+        }
+    }
+
+    private static IEnumerable<UnionUse> Unions( TypeShape shape, Settings settings )
+    {
+        if ( shape.Union is { } union )
+        {
+            yield return UnionUseFor(union, settings);
+
+            foreach ( UnionCaseInfo unionCase in union.Cases )
+            {
+                foreach ( UnionUse nested in Unions(unionCase.Shape, settings) ) { yield return nested; }
+            }
+        }
+
+        if ( shape.Element is not null )
+        {
+            foreach ( UnionUse nested in Unions(shape.Element, settings) ) { yield return nested; }
+        }
+    }
+
+
+    // ─── Unions ──────────────────────────────────────────────────────────────
+
+    [System.Flags]
+    internal enum JsonKinds
+    {
+        None   = 0,
+        Object = 1,
+        Array  = 2,
+        String = 4,
+        Number = 8,
+        Bool   = 16,
+        Any    = Object | Array | String | Number | Bool
+    }
+
+    /// <summary> The union as used with <paramref name="settings"/>: untagged when no two cases can write the same kind of JSON value (the next token then says which case it is). </summary>
+    public static UnionUse UnionUseFor( UnionInfo union, in Settings settings )
+    {
+        List<string> converters = [];
+        List<int>    caseKinds  = [];
+        JsonKinds    seen       = JsonKinds.None;
+        bool         tagged     = false;
+
+        foreach ( UnionCaseInfo unionCase in union.Cases )
+        {
+            converters.Add(Converter(unionCase.Shape, settings));
+
+            JsonKinds kinds = Kinds(unionCase.Shape, settings);
+            if ( ( seen & kinds ) != 0 ) { tagged = true; }
+
+            seen |= kinds;
+            caseKinds.Add((int)kinds);
+        }
+
+        return new UnionUse(union, new EquatableArray<string>(converters), new EquatableArray<int>(caseKinds), tagged);
+    }
+
+    /// <summary> The kinds of JSON value a shape can write (null aside: a union reads null as its default). </summary>
+    private static JsonKinds Kinds( TypeShape shape, in Settings settings )
+    {
+        switch ( shape.Kind )
+        {
+            case ShapeKind.Bool:
+                return JsonKinds.Bool;
+
+            case ShapeKind.Integer:
+                return settings.LargeIntegers == Values.LARGE_AS_STRING
+                           ? JsonKinds.Number | JsonKinds.String
+                           : JsonKinds.Number;
+
+            case ShapeKind.Float:
+                return settings.NonFiniteFloats == Values.NON_FINITE_AS_STRING && shape.TypeName != "decimal"
+                           ? JsonKinds.Number | JsonKinds.String // NaN and ±Infinity are written as strings
+                           : JsonKinds.Number;
+
+            case ShapeKind.Enum:
+                return settings.Enums == Values.ENUMS_NUMBER
+                           ? JsonKinds.Number
+                           : JsonKinds.String | JsonKinds.Number; // a value without a name is written as a number
+
+            case ShapeKind.String or ShapeKind.Char or ShapeKind.Guid or ShapeKind.DateTime or ShapeKind.DateTimeOffset or ShapeKind.DateOnly or ShapeKind.TimeOnly or ShapeKind.TimeSpan or ShapeKind.Uri or ShapeKind.Version or ShapeKind.Parsable:
+                return JsonKinds.String;
+
+            case ShapeKind.Model or ShapeKind.Dictionary or ShapeKind.Map:
+                return JsonKinds.Object;
+
+            case ShapeKind.Array or ShapeKind.List or ShapeKind.Enumerable or ShapeKind.ImmutableArray or ShapeKind.ImmutableList or ShapeKind.HashSet or ShapeKind.FrozenSet or ShapeKind.SortedSet or ShapeKind.Queue or ShapeKind.Stack or ShapeKind.Collection:
+                return JsonKinds.Array;
+
+            case ShapeKind.Nullable:
+                return Kinds(shape.Element!, settings);
+
+            case ShapeKind.Union:
+                UnionUse nested = UnionUseFor(shape.Union!, settings);
+                if ( nested.Tagged ) { return JsonKinds.Object; }
+
+                JsonKinds all = JsonKinds.None;
+                foreach ( UnionCaseInfo unionCase in shape.Union!.Cases ) { all |= Kinds(unionCase.Shape, settings); }
+
+                return all;
+
+            case ShapeKind.Node:
+                return shape.TypeName switch
+                       {
+                           "global::Jakar.Json.JObjectNode" => JsonKinds.Object,
+                           "global::Jakar.Json.JArrayNode"  => JsonKinds.Array,
+                           _                                => JsonKinds.Any
+                       };
+
+            default:
+                return JsonKinds.Any;
+        }
     }
 
 
@@ -116,11 +257,16 @@ internal static class Emitter
 
         code.Open($"{model.Self.Declaration} : {J}IJsonSerializable<{model.FullyQualifiedName}>");
 
-        EmitNames(code, model, members);
-        EmitWrite(code, model, type, members, extension);
-        EmitRead(code, model, type, members, extension);
-        EmitMatchers(code, model, type, members);
-        EmitAccessors(code, model, members);
+        if ( model.Union is { } union ) { EmitUnionMembers(code, model, UnionUseFor(union, type)); }
+        else
+        {
+            EmitNames(code, model, members);
+            EmitWrite(code, model, type, members, extension);
+            EmitRead(code, model, type, members, extension);
+            EmitMatchers(code, model, type, members);
+            EmitAccessors(code, model, members);
+        }
+
         EmitOptions(code, model, type);
         EmitInterfaces(code, model);
         EmitHelpers(code, model);
@@ -250,7 +396,7 @@ internal static class Emitter
     // ─── Converters ──────────────────────────────────────────────────────────
 
     /// <summary> The type argument for a shape: reference types carry their <c>?</c>. </summary>
-    private static string Arg( TypeShape shape ) => shape.IsReferenceType && shape.IsNullable
+    public static string Arg( TypeShape shape ) => shape.IsReferenceType && shape.IsNullable
                                                         ? shape.TypeName + "?"
                                                         : shape.TypeName;
 
@@ -317,6 +463,9 @@ internal static class Emitter
 
             case ShapeKind.Model:
                 return $"{C}JsonModelConverter<{name}>";
+
+            case ShapeKind.Union:
+                return UnionUseFor(shape.Union!, settings).ConverterName;
 
             case ShapeKind.Node:
                 return $"{C}JsonNodeConverter<{name}>";
@@ -432,6 +581,20 @@ internal static class Emitter
                                                                       Values.LOCAL_ERROR        => "Error",
                                                                       _                         => "ConvertToUtc"
                                                                   };
+
+
+    /// <summary> A [JsonModel] union: its JSON is its case's, written and read by the union's converter (<see cref="UnionEmitter"/>). </summary>
+    private static void EmitUnionMembers( CodeWriter code, ModelInfo model, UnionUse union )
+    {
+        string self = model.FullyQualifiedName;
+
+        code.Line($"/// <summary> Writes the union's case (<c>null</c> when it holds none) as JSON (generated by Jakar.Json). </summary>");
+        code.Line($"public static void WriteJson<{W}>( ref {W} writer, scoped in {self} value ) where {W} : {J}IJsonWriter, allows ref struct => {union.ConverterName}.Write(ref writer, in value);");
+        code.Line();
+        code.Line("/// <summary> Reads a value written by <see cref=\"WriteJson\"/>; <see langword=\"false\"/> (with <c>reader.Error</c>) on malformed or mismatched JSON (generated by Jakar.Json). </summary>");
+        code.Line($"public static bool TryReadJson<{R}>( ref {R} reader, [global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out {self} value ) where {R} : {J}IJsonReader, allows ref struct => {union.ConverterName}.TryRead(ref reader, out value);");
+        code.Line();
+    }
 
 
     // ─── Names ───────────────────────────────────────────────────────────────

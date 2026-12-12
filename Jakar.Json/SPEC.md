@@ -518,6 +518,20 @@ public abstract partial class Animal { public string Name { get; init; } = ""; }
 
 `[JsonOverflow]` (or `[JsonMember(ExtensionData = true)]`) marks an `OrderedDictionary<string, JNode?>?` or a `JObjectNode?` member. It may be settable or init-only (the bag is created only when there's something to capture), or get-only with an instance the type creates (captured members are added to it). Its presence implies `UnknownMembers = Capture` (an explicit `UnknownMembers = Error` is JJSON008). Unknown members are read into it in input order, as `JNode`s; when writing, they're written after the declared members, in insertion order.
 
+### 7.6.1 Unions and closed hierarchies (C# 15)
+
+**Unions.** A member whose type is a union (`INamedTypeSymbol.IsUnion`: a `union` declaration, or a hand-written `[Union]` class or struct) is written as the JSON of the case it holds. A union's cases are the types of its public single-parameter constructors; a value is matched with a `switch` on `Value`, narrowest case first (a case before any case it converts to), and built with that case's constructor. One converter is generated per union and per set of case converters (cases follow the using member's settings), in `Jakar.Json.Unions.g.cs`.
+
+| The union | JSON | Read |
+|---|---|---|
+| no two cases write the same kind of value (object, array, string, number, boolean) | **untagged**: the case's own JSON | `PeekKind()` names the case |
+| two cases can (`union Pet(Cat, Dog)`, `union N(int, long)`, `union M(double, string)`: NaN is a string) | **tagged**: `{"Cat" : {...}}`, the case's C# name | exactly one member, a known case |
+| holds no value (`default`) | `null` | `null` reads as `default` (a class union's `null` is its nullable wrapper's) |
+
+`[JsonModel]` on a `partial union` makes the union a model: `WriteJson` / `TryReadJson` call its converter, so `ToJson`, `FromJson`, `ISpanFormattable` and `JsonCodecRegistry` work as for any model. A case type the generator can't serialize is reported on the member (JJSON003), as are two cases with the same name.
+
+**Closed hierarchies.** `[JsonModel]` on a `closed` class without `[JsonDerived]` lists its concrete descendants itself (`IsClosed`: only its own assembly can derive from it), each tagged with its type name; a descendant without `[JsonModel]` is JJSON014. `[JsonDerived]` on a closed base still names the cases explicitly.
+
 ### 7.7 `[JsonModel]` and System.Text.Json
 
 Until 10.2, a `[JsonModel]` given a `JsonSerializerContext` implemented `IJsonModel<TSelf>`, on Jakar.Json when it could and System.Text.Json otherwise (decision D8). 10.3 removed that mode with the rest of the System.Text.Json support (decision D10): `[JsonModel]` takes no context, and every type it accepts is implemented by Jakar.Json alone. JJSON016 and JJSON017 are retired.

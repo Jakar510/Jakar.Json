@@ -48,6 +48,13 @@ public sealed class JsonGenerator : IIncrementalGenerator
 
         context.RegisterSourceOutput(enums, static ( spc, all ) => EnumEmitter.Emit(spc, all));
 
+        // One converter per union use (the union, and its cases' converters under the using member's settings).
+        IncrementalValueProvider<ImmutableArray<UnionUse>> unions = inputs.SelectMany(static ( input, _ ) => input.Model.IsFatal
+                                                                                                                 ? []
+                                                                                                                 : Emitter.UnionsUsed(input.Model, input.Defaults)).Collect();
+
+        context.RegisterSourceOutput(unions, static ( spc, all ) => UnionEmitter.Emit(spc, all));
+
         // JsonCodecRegistry entries for every [JsonModel] type, so frameworks that only know a Type (ASP.NET Core formatters) find its codec.
         IncrementalValueProvider<ImmutableArray<string>> codecs = inputs.Select(static ( input, _ ) => input.Model.Registrable && Emitter.CanEmit(input.Model, input.Defaults, out string? _)
                                                                                                            ? input.Model.FullyQualifiedName
