@@ -35,12 +35,12 @@ jobs:
       # In Release the integrations reference the Jakar.Json package at the version in Directory.Packages.props, which is
       # published by the same run that tests it: pack it from this commit and restore from there.
       - name: Pack Jakar.Json for the integrations
-        run: dotnet pack Jakar.Json/Jakar.Json.csproj -c Release -o local-feed
+        run: dotnet pack src/Jakar.Json/Jakar.Json.csproj -c Release -o local-feed
 
       - name: Use the packed Jakar.Json
         run: dotnet nuget add source "${{ github.workspace }}/local-feed" --name LocalJakarJson --configfile nuget.config
 
-      # Restore in Release, like the build: the configuration decides whether the integrations get the package or the project (Shared/JakarJson.props).
+      # Restore in Release, like the build: the configuration decides whether the integrations get the package or the project (src/Shared/JakarJson.props).
       - name: Restore
         run: dotnet restore Jakar.Json.slnx -p:Configuration=Release
 
@@ -76,11 +76,11 @@ jobs:
 
       # The whole of Jakar.Json and Jakar.Spans rooted: every trim warning in the libraries, not just what the app reaches.
       - name: Trim analysis (rooted libraries)
-        run: dotnet publish AotCompatibility.TestApp -c Release -r linux-x64 -p:TrimAnalysis=true -p:ILLinkTreatWarningsAsErrors=true -o trim
+        run: dotnet publish src/AotCompatibility.TestApp -c Release -r linux-x64 -p:TrimAnalysis=true -p:ILLinkTreatWarningsAsErrors=true -o trim
 
       # A real native executable, trimmed from Main like an app; every check must pass in it.
       - name: Native AOT publish
-        run: dotnet publish AotCompatibility.TestApp -c Release -r linux-x64 -p:RootLibraries=false -p:IlcTreatWarningsAsErrors=true -p:ILLinkTreatWarningsAsErrors=true -o aot
+        run: dotnet publish src/AotCompatibility.TestApp -c Release -r linux-x64 -p:RootLibraries=false -p:IlcTreatWarningsAsErrors=true -p:ILLinkTreatWarningsAsErrors=true -o aot
 
       - name: Run the native checks
         run: ./aot/AotCompatibility.TestApp

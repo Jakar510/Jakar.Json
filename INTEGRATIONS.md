@@ -1,6 +1,6 @@
 # Integrations
 
-Where Jakar.Json plugs into the .NET ecosystem, in priority order. Every candidate with a serializer seam is now implemented: as its own package, or through [Jakar.Json.SystemTextJson](./Jakar.Json.SystemTextJson/README.md) for hosts configured with `JsonSerializerOptions`.
+Where Jakar.Json plugs into the .NET ecosystem, in priority order. Every candidate with a serializer seam is now implemented: as its own package, or through [Jakar.Json.SystemTextJson](./src/Jakar.Json.SystemTextJson/README.md) for hosts configured with `JsonSerializerOptions`.
 
 How each integration is built:
 - **Per type.** Every integration handles `[JsonModel]` types, and arrays, lists and collection interfaces of them, through `JsonCodecRegistry` or the generated code. It leaves every other type to the host's own serializer. Hosts that want one serializer for everything get a fallback serializer.
@@ -15,45 +15,45 @@ Test levels:
 
 | Priority | Target | Status | Seam | Tests |
 |---|---|---|---|---|
-| 1 | System.Text.Json (any host) | **[Jakar.Json.SystemTextJson](./Jakar.Json.SystemTextJson/README.md)** | `JsonConverterFactory` / `JakarJsonConverter<T>` | E2E: `System.Net.Http.Json`, Microsoft.Extensions.AI, source-generated contexts, multi-segment streams |
-| 2 | Microsoft.Extensions.Caching.Hybrid | **[Jakar.Json.Caching](./Jakar.Json.Caching/README.md)** | `IHybridCacheSerializerFactory` | E2E: two HybridCache instances sharing an L2 |
-| 3 | HttpClient | **[Jakar.Json.Http](./Jakar.Json.Http/README.md)** | `JakarJsonContent`, `…JakarJsonAsync` extensions | E2E: Kestrel (System.Text.Json server) |
-| 4 | OpenAPI | **[Jakar.Json.OpenApi](./Jakar.Json.OpenApi/README.md)** | Swashbuckle `ISerializerDataContractResolver`, `IOpenApiSchemaTransformer` | E2E: documents from both generators over Kestrel. Parity: predicted names equal what Jakar.Json writes |
-| 5 | Refit | **[Jakar.Json.Refit](./Jakar.Json.Refit/README.md)** | `IHttpContentSerializer` | E2E: Kestrel |
-| 6 | EF Core JSON columns | **[Jakar.Json.EntityFrameworkCore](./Jakar.Json.EntityFrameworkCore/README.md)** | `ValueConverter` + `ValueComparer` | E2E: SQLite, change tracking inside models |
-| 7 | Dapper | **[Jakar.Json.Dapper](./Jakar.Json.Dapper/README.md)** | `SqlMapper.TypeHandler<T>` | E2E: SQLite |
-| 8 | Confluent.Kafka | **[Jakar.Json.Kafka](./Jakar.Json.Kafka/README.md)** | `ISerializer<T>` / `IDeserializer<T>` (+ async) | E2E: producer against librdkafka's in-process mock cluster |
-| 9 | AWS Lambda | **[Jakar.Json.AwsLambda](./Jakar.Json.AwsLambda/README.md)** | `ILambdaSerializer` | E2E: the runtime's `HandlerWrapper` pipeline |
-| 10 | Azure SDK (`ObjectSerializer`) | **[Jakar.Json.AzureCore](./Jakar.Json.AzureCore/README.md)** | `ObjectSerializer` | E2E: Azure AI Search client over a stubbed transport |
-| 11 | Azure Cosmos DB | **[Jakar.Json.Cosmos](./Jakar.Json.Cosmos/README.md)** | `CosmosLinqSerializer` | Contract, plus E2E LINQ translation (no emulator) |
-| 12 | `IDistributedCache` | **[Jakar.Json.Caching](./Jakar.Json.Caching/README.md)** | extension helpers (+ `IBufferDistributedCache`) | E2E: in-memory distributed cache, both APIs |
-| 13 | StackExchange.Redis | **[Jakar.Json.StackExchangeRedis](./Jakar.Json.StackExchangeRedis/README.md)** | string and hash helpers, pooled leases | Contract (in-memory `IDatabase`; no Redis server) |
-| 14 | MassTransit | **[Jakar.Json.MassTransit](./Jakar.Json.MassTransit/README.md)** | System.Text.Json options | E2E: in-memory transport, publish and request/response |
-| 15 | RestSharp | **[Jakar.Json.RestSharp](./Jakar.Json.RestSharp/README.md)** | `IRestSerializer` | E2E: Kestrel |
+| 1 | System.Text.Json (any host) | **[Jakar.Json.SystemTextJson](./src/Jakar.Json.SystemTextJson/README.md)** | `JsonConverterFactory` / `JakarJsonConverter<T>` | E2E: `System.Net.Http.Json`, Microsoft.Extensions.AI, source-generated contexts, multi-segment streams |
+| 2 | Microsoft.Extensions.Caching.Hybrid | **[Jakar.Json.Caching](./src/Jakar.Json.Caching/README.md)** | `IHybridCacheSerializerFactory` | E2E: two HybridCache instances sharing an L2 |
+| 3 | HttpClient | **[Jakar.Json.Http](./src/Jakar.Json.Http/README.md)** | `JakarJsonContent`, `…JakarJsonAsync` extensions | E2E: Kestrel (System.Text.Json server) |
+| 4 | OpenAPI | **[Jakar.Json.OpenApi](./src/Jakar.Json.OpenApi/README.md)** | Swashbuckle `ISerializerDataContractResolver`, `IOpenApiSchemaTransformer` | E2E: documents from both generators over Kestrel. Parity: predicted names equal what Jakar.Json writes |
+| 5 | Refit | **[Jakar.Json.Refit](./src/Jakar.Json.Refit/README.md)** | `IHttpContentSerializer` | E2E: Kestrel |
+| 6 | EF Core JSON columns | **[Jakar.Json.EntityFrameworkCore](./src/Jakar.Json.EntityFrameworkCore/README.md)** | `ValueConverter` + `ValueComparer` | E2E: SQLite, change tracking inside models |
+| 7 | Dapper | **[Jakar.Json.Dapper](./src/Jakar.Json.Dapper/README.md)** | `SqlMapper.TypeHandler<T>` | E2E: SQLite |
+| 8 | Confluent.Kafka | **[Jakar.Json.Kafka](./src/Jakar.Json.Kafka/README.md)** | `ISerializer<T>` / `IDeserializer<T>` (+ async) | E2E: producer against librdkafka's in-process mock cluster |
+| 9 | AWS Lambda | **[Jakar.Json.AwsLambda](./src/Jakar.Json.AwsLambda/README.md)** | `ILambdaSerializer` | E2E: the runtime's `HandlerWrapper` pipeline |
+| 10 | Azure SDK (`ObjectSerializer`) | **[Jakar.Json.AzureCore](./src/Jakar.Json.AzureCore/README.md)** | `ObjectSerializer` | E2E: Azure AI Search client over a stubbed transport |
+| 11 | Azure Cosmos DB | **[Jakar.Json.Cosmos](./src/Jakar.Json.Cosmos/README.md)** | `CosmosLinqSerializer` | Contract, plus E2E LINQ translation (no emulator) |
+| 12 | `IDistributedCache` | **[Jakar.Json.Caching](./src/Jakar.Json.Caching/README.md)** | extension helpers (+ `IBufferDistributedCache`) | E2E: in-memory distributed cache, both APIs |
+| 13 | StackExchange.Redis | **[Jakar.Json.StackExchangeRedis](./src/Jakar.Json.StackExchangeRedis/README.md)** | string and hash helpers, pooled leases | Contract (in-memory `IDatabase`; no Redis server) |
+| 14 | MassTransit | **[Jakar.Json.MassTransit](./src/Jakar.Json.MassTransit/README.md)** | System.Text.Json options | E2E: in-memory transport, publish and request/response |
+| 15 | RestSharp | **[Jakar.Json.RestSharp](./src/Jakar.Json.RestSharp/README.md)** | `IRestSerializer` | E2E: Kestrel |
 | 16 | Npgsql `json`/`jsonb` | Covered by SystemTextJson | `ConfigureJsonOptions` | Documented (needs PostgreSQL) |
 | 17 | Blazor JS interop, component state | Covered by SystemTextJson | STJ options | Documented |
 | 18 | Microsoft.Extensions.AI / Semantic Kernel | Covered by SystemTextJson | STJ options | E2E: `AIFunctionFactory` arguments |
 | 19 | Dapr | Covered by SystemTextJson | `UseJsonSerializationOptions` | Documented (needs a sidecar) |
 | 20 | Refit / RestSharp / Flurl in STJ mode | Covered by SystemTextJson | STJ options | Same converter as priority 1 |
-| 21 | SignalR | **[Jakar.Json.SignalR](./Jakar.Json.SignalR/README.md)** | JSON hub protocol options | E2E: Kestrel hub and .NET client over WebSockets, plus interop with a plain client |
-| 22 | Elasticsearch / OpenSearch | **[Jakar.Json.Elasticsearch](./Jakar.Json.Elasticsearch/README.md)**, **[Jakar.Json.OpenSearch](./Jakar.Json.OpenSearch/README.md)** | source serializers | E2E: in-memory invoker / connection |
-| 23 | NServiceBus | **[Jakar.Json.NServiceBus](./Jakar.Json.NServiceBus/README.md)** | `SystemJsonSerializer` options | E2E: generic host, learning transport |
-| 24 | Wolverine | **[Jakar.Json.Wolverine](./Jakar.Json.Wolverine/README.md)** | `IMessageSerializer` | Contract |
-| 25 | Marten | **[Jakar.Json.Marten](./Jakar.Json.Marten/README.md)** | System.Text.Json serializer options + casing | Contract (no PostgreSQL) |
-| 26 | EasyNetQ | **[Jakar.Json.EasyNetQ](./Jakar.Json.EasyNetQ/README.md)** | `ISerializer` (pooled `IMemoryOwner`) | Contract + DI registration (no RabbitMQ) |
-| 27 | Flurl.Http | **[Jakar.Json.Flurl](./Jakar.Json.Flurl/README.md)** | `ISerializer` | E2E: Kestrel |
-| 28 | DotNetCore.CAP | **[Jakar.Json.Cap](./Jakar.Json.Cap/README.md)** | System.Text.Json options | Contract (CAP's registered serializer) |
-| 29 | Rebus | **[Jakar.Json.Rebus](./Jakar.Json.Rebus/README.md)** | System.Text.Json serializer options | E2E: in-memory network |
-| 30 | Temporal | **[Jakar.Json.Temporal](./Jakar.Json.Temporal/README.md)** | `IEncodingConverter` (`json/plain`) | Contract (payload converter) |
-| 31 | Durable Task | **[Jakar.Json.DurableTask](./Jakar.Json.DurableTask/README.md)** | `DataConverter` | Contract |
+| 21 | SignalR | **[Jakar.Json.SignalR](./src/Jakar.Json.SignalR/README.md)** | JSON hub protocol options | E2E: Kestrel hub and .NET client over WebSockets, plus interop with a plain client |
+| 22 | Elasticsearch / OpenSearch | **[Jakar.Json.Elasticsearch](./src/Jakar.Json.Elasticsearch/README.md)**, **[Jakar.Json.OpenSearch](./src/Jakar.Json.OpenSearch/README.md)** | source serializers | E2E: in-memory invoker / connection |
+| 23 | NServiceBus | **[Jakar.Json.NServiceBus](./src/Jakar.Json.NServiceBus/README.md)** | `SystemJsonSerializer` options | E2E: generic host, learning transport |
+| 24 | Wolverine | **[Jakar.Json.Wolverine](./src/Jakar.Json.Wolverine/README.md)** | `IMessageSerializer` | Contract |
+| 25 | Marten | **[Jakar.Json.Marten](./src/Jakar.Json.Marten/README.md)** | System.Text.Json serializer options + casing | Contract (no PostgreSQL) |
+| 26 | EasyNetQ | **[Jakar.Json.EasyNetQ](./src/Jakar.Json.EasyNetQ/README.md)** | `ISerializer` (pooled `IMemoryOwner`) | Contract + DI registration (no RabbitMQ) |
+| 27 | Flurl.Http | **[Jakar.Json.Flurl](./src/Jakar.Json.Flurl/README.md)** | `ISerializer` | E2E: Kestrel |
+| 28 | DotNetCore.CAP | **[Jakar.Json.Cap](./src/Jakar.Json.Cap/README.md)** | System.Text.Json options | Contract (CAP's registered serializer) |
+| 29 | Rebus | **[Jakar.Json.Rebus](./src/Jakar.Json.Rebus/README.md)** | System.Text.Json serializer options | E2E: in-memory network |
+| 30 | Temporal | **[Jakar.Json.Temporal](./src/Jakar.Json.Temporal/README.md)** | `IEncodingConverter` (`json/plain`) | Contract (payload converter) |
+| 31 | Durable Task | **[Jakar.Json.DurableTask](./src/Jakar.Json.DurableTask/README.md)** | `DataConverter` | Contract |
 | 32 | Google Cloud Functions / Pub/Sub | Covered by SystemTextJson | STJ options | Documented |
-| 33 | Orleans | **[Jakar.Json.Orleans](./Jakar.Json.Orleans/README.md)** | JSON codec for exactly the supported types | E2E: Orleans' configured `Serializer` |
-| 34 | Akka.NET | **[Jakar.Json.Akka](./Jakar.Json.Akka/README.md)** | `Serializer` + setup / HOCON | E2E: actor system with `serialize-messages = on` |
-| 35 | Serilog | **[Jakar.Json.Serilog](./Jakar.Json.Serilog/README.md)** | `IDestructuringPolicy` | E2E: logger with a collecting sink |
-| 36 | Microsoft.Extensions.Logging | **[Jakar.Json.Logging](./Jakar.Json.Logging/README.md)** | `ConsoleFormatter` | Contract + DI registration |
-| 37 | ASP.NET Core TempData | **[Jakar.Json.AspNetCore](./Jakar.Json.AspNetCore/README.md)** 10.2.0 | `TempDataSerializer` decorator | E2E: cookie TempData across a redirect over Kestrel |
-| 38 | GraphQL.Client | **[Jakar.Json.GraphQLClient](./Jakar.Json.GraphQLClient/README.md)** | System.Text.Json serializer options | E2E: HTTP client over a stub server |
-| 39 | Quartz.NET | **[Jakar.Json.Quartz](./Jakar.Json.Quartz/README.md)** | job-data helpers (Quartz stores structured values as strings) | Contract, through Quartz's persistent-store serializer |
+| 33 | Orleans | **[Jakar.Json.Orleans](./src/Jakar.Json.Orleans/README.md)** | JSON codec for exactly the supported types | E2E: Orleans' configured `Serializer` |
+| 34 | Akka.NET | **[Jakar.Json.Akka](./src/Jakar.Json.Akka/README.md)** | `Serializer` + setup / HOCON | E2E: actor system with `serialize-messages = on` |
+| 35 | Serilog | **[Jakar.Json.Serilog](./src/Jakar.Json.Serilog/README.md)** | `IDestructuringPolicy` | E2E: logger with a collecting sink |
+| 36 | Microsoft.Extensions.Logging | **[Jakar.Json.Logging](./src/Jakar.Json.Logging/README.md)** | `ConsoleFormatter` | Contract + DI registration |
+| 37 | ASP.NET Core TempData | **[Jakar.Json.AspNetCore](./src/Jakar.Json.AspNetCore/README.md)** 10.2.0 | `TempDataSerializer` decorator | E2E: cookie TempData across a redirect over Kestrel |
+| 38 | GraphQL.Client | **[Jakar.Json.GraphQLClient](./src/Jakar.Json.GraphQLClient/README.md)** | System.Text.Json serializer options | E2E: HTTP client over a stub server |
+| 39 | Quartz.NET | **[Jakar.Json.Quartz](./src/Jakar.Json.Quartz/README.md)** | job-data helpers (Quartz stores structured values as strings) | Contract, through Quartz's persistent-store serializer |
 | 40 | gRPC JSON transcoding | Covered by SystemTextJson | STJ options | Documented |
 | 41 | HotChocolate | Covered by SystemTextJson | STJ options | Documented |
 
