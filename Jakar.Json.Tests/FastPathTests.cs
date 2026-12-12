@@ -272,4 +272,46 @@ public sealed class FastPathTests
         Assert.That(reader.TryReadFloat(out T value), Is.True, text);
         return value;
     }
+
+
+    /// <summary> UTF-8 strings are transcoded once and escaped in place: the bytes must be exactly the UTF-16 writer's output, encoded (every escaping mode, every kind of character). </summary>
+    [Test] public void Utf8Strings_MatchTheUtf16Writer()
+    {
+        Random random = new(510);
+        string[] pieces = ["a", "Zq", "\"", "\\", "\n", "\t", "\b", "\f", "\r", "\u0001", "\u001F", "\u007F", "<", ">", "&", "'", "+", "/", "é", "Ø", "—", "日本", "😀", "\uD800", "\uDC00", " ", "0123456789"];
+
+        foreach ( JsonEscaping escaping in new[] { JsonEscaping.Minimal, JsonEscaping.HtmlSafe, JsonEscaping.AsciiOnly } )
+        {
+            JsonWriterOptions options = JsonWriterOptions.Default with { Escaping = escaping };
+
+            for ( int i = 0; i < 5_000; i++ )
+            {
+                StringBuilder text  = new();
+                int           count = random.Next(0, i % 50 == 0 ? 2_000 : 12);
+                for ( int j = 0; j < count; j++ ) { text.Append(pieces[random.Next(pieces.Length)]); }
+
+                string value = text.ToString();
+
+                JsonWriter     utf16 = new(options);
+                JsonUtf8Writer utf8  = new(options);
+
+                try
+                {
+                    utf16.WriteStartArray();
+                    utf16.WriteString(value);
+                    utf16.WriteEndArray();
+                    utf8.WriteStartArray();
+                    utf8.WriteString(value);
+                    utf8.WriteEndArray();
+
+                    Assert.That(utf8.Written.ToArray(), Is.EqualTo(Encoding.UTF8.GetBytes(utf16.ToString())), $"{escaping}: {value}");
+                }
+                finally
+                {
+                    utf16.Dispose();
+                    utf8.Dispose();
+                }
+            }
+        }
+    }
 }

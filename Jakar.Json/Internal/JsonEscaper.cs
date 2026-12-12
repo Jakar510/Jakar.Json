@@ -76,6 +76,9 @@ internal static class JsonEscaper
     /// <inheritdoc cref="Write(ref ValueStringBuilder, ReadOnlySpan{char}, SearchValues{char}, bool)"/>
     public static void Write( ref ValueUtf8Builder builder, scoped ReadOnlySpan<char> value, SearchValues<char> stops, bool asciiOnly )
     {
+        // Transcode once, then escape in UTF-8 (asciiOnly escapes non-ASCII chars by their UTF-16 code units, so it stays on the path below).
+        if ( !asciiOnly && value.Length <= TRANSCODE_FIRST_MAX && TryWriteTranscoded(ref builder, value, ReferenceEquals(stops, __htmlSafe) ? __htmlSafeAscii : __minimalAscii) ) { return; }
+
         builder.EnsureCapacity(builder.Length + value.Length + 2);
         builder.Append((byte)'"');
 
@@ -95,6 +98,127 @@ internal static class JsonEscaper
         }
 
         builder.Append((byte)'"');
+    }
+
+
+    /// <summary> Longer strings take the run-by-run path: reserving three bytes per char up front would hold a lot of memory for little gain. </summary>
+    private const int TRANSCODE_FIRST_MAX = 4096;
+
+    // The ASCII characters each escaping mode escapes. A multi-byte UTF-8 sequence never contains a byte below 0x80, so they're found in transcoded text exactly.
+    private static readonly SearchValues<byte> __minimalAscii  = SearchValues.Create(BuildUtf8(static c => c < 0x20 || c is '"' or '\\'));
+    private static readonly SearchValues<byte> __htmlSafeAscii = SearchValues.Create(BuildUtf8(static c => c < 0x20 || c is '"' or '\\' or '<' or '>' or '&' or '\'' or '+'));
+
+
+    /// <summary>
+    ///     Writes <c>"value"</c> by transcoding it once and escaping in place: one <see cref="Utf8.FromUtf16(ReadOnlySpan{char}, Span{byte}, out int, out int, bool, bool)"/> call
+    ///     instead of one per run between escapes. <see langword="false"/>, with nothing written, for a lone surrogate (escaped by the caller's UTF-16 path).
+    /// </summary>
+    private static bool TryWriteTranscoded( ref ValueUtf8Builder builder, scoped ReadOnlySpan<char> value, SearchValues<byte> escapes )
+    {
+        int start = builder.Length;
+        builder.EnsureCapacity(start + value.Length * 3 + 2); // a char is at most 3 UTF-8 bytes (a surrogate pair, 4 for 2)
+
+        Span<byte> buffer = builder.RawBytes;
+        if ( Utf8.FromUtf16(value, buffer[( start + 1 )..], out _, out int written, replaceInvalidSequences: false) != OperationStatus.Done ) { return false; }
+
+        buffer[start] = (byte)'"';
+        Span<byte> body  = buffer.Slice(start + 1, written);
+        int        first = body.IndexOfAny(escapes);
+
+        if ( first < 0 )
+        {
+            buffer[start + 1 + written] = (byte)'"';
+            builder.Length              = start + written + 2;
+            return true;
+        }
+
+        // How much longer the escapes make it: 2 bytes for the short forms, 6 for \u00XX.
+        int extra = 0;
+
+        for ( int i = first; i >= 0; )
+        {
+            extra += EscapeLength(body[i]) - 1;
+            int next = body[( i + 1 )..].IndexOfAny(escapes);
+
+            i = next < 0
+                    ? -1
+                    : i + 1 + next;
+        }
+
+        builder.Length = start + 1 + written; // keep the transcoded text if growing copies the buffer
+        builder.EnsureCapacity(start + written + extra + 2);
+        buffer = builder.RawBytes;
+
+        // From the end: every escape is longer than the byte it replaces, so nothing is overwritten before it's moved. Runs between escapes move as one copy.
+        int source = start + 1 + written;
+        int target = source + extra;
+        int stop   = start + 1 + first;
+
+        while ( source > stop )
+        {
+            int escape = buffer[stop..source].LastIndexOfAny(escapes) + stop;
+            int run    = source - escape - 1;
+
+            target -= run;
+            buffer.Slice(escape + 1, run).CopyTo(buffer.Slice(target, run));
+
+            byte c      = buffer[escape];
+            int  length = EscapeLength(c);
+            target -= length;
+            WriteEscape(buffer.Slice(target, length), c);
+
+            source = escape;
+        }
+
+        buffer[start + 1 + written + extra] = (byte)'"';
+        builder.Length                      = start + written + extra + 2;
+        return true;
+    }
+
+    private static int EscapeLength( byte c ) => c is (byte)'"' or (byte)'\\' or (byte)'\b' or (byte)'\f' or (byte)'\n' or (byte)'\r' or (byte)'\t'
+                                                     ? 2
+                                                     : 6;
+
+    /// <summary> The escape for an ASCII character, as <see cref="Escape(ref ValueUtf8Builder, ReadOnlySpan{char}, bool)"/> writes it. </summary>
+    private static void WriteEscape( Span<byte> destination, byte c )
+    {
+        destination[0] = (byte)'\\';
+
+        switch ( c )
+        {
+            case (byte)'"':
+            case (byte)'\\':
+                destination[1] = c;
+                return;
+
+            case (byte)'\b':
+                destination[1] = (byte)'b';
+                return;
+
+            case (byte)'\f':
+                destination[1] = (byte)'f';
+                return;
+
+            case (byte)'\n':
+                destination[1] = (byte)'n';
+                return;
+
+            case (byte)'\r':
+                destination[1] = (byte)'r';
+                return;
+
+            case (byte)'\t':
+                destination[1] = (byte)'t';
+                return;
+
+            default:
+                destination[1] = (byte)'u';
+                destination[2] = (byte)'0';
+                destination[3] = (byte)'0';
+                destination[4] = (byte)HEX[c >> 4];
+                destination[5] = (byte)HEX[c & 0xF];
+                return;
+        }
     }
 
 
