@@ -314,4 +314,42 @@ public sealed class FastPathTests
             }
         }
     }
+
+    /// <summary> Escaped UTF-8 strings are transcoded once and unescaped in place: every reader must return exactly the string that was written. </summary>
+    [Test] public void EscapedStrings_ReadBackExactly()
+    {
+        Random random = new(511);
+        string[] pieces = ["a", "Zq", "\"", "\\", "/", "\n", "\t", "\b", "\f", "\r", "\u0001", "\u001F", "<", "é", "Ø", "—", "日本", "😀", "\uD800", "\uDC00", " ", "0123"];
+
+        for ( int i = 0; i < 5_000; i++ )
+        {
+            StringBuilder text  = new();
+            int           count = random.Next(0, i % 50 == 0 ? 1_000 : 12);
+            for ( int j = 0; j < count; j++ ) { text.Append(pieces[random.Next(pieces.Length)]); }
+
+            string value = text.ToString();
+
+            JsonWriter writer = new(JsonWriterOptions.Default with { Escaping = i % 3 == 0 ? JsonEscaping.AsciiOnly : JsonEscaping.Minimal });
+            string     json;
+
+            try
+            {
+                writer.WriteString(value);
+                json = writer.ToString();
+            }
+            finally { writer.Dispose(); }
+
+            byte[]           utf8      = Encoding.UTF8.GetBytes(json);
+            JsonReader<byte> fromBytes = new(utf8, JsonReaderOptions.Default);
+            JsonReader<char> fromChars = new(json.AsSpan(), JsonReaderOptions.Default);
+
+            Assert.That(fromBytes.TryReadString(out string? bytesValue), Is.True, json);
+            Assert.That(fromChars.TryReadString(out string? charsValue), Is.True, json);
+            Assert.That(bytesValue, Is.EqualTo(value), json);
+            Assert.That(charsValue, Is.EqualTo(value), json);
+
+            using JsonTape tape = JsonTape.Parse(utf8);
+            Assert.That(tape.Root.GetString(), Is.EqualTo(value), json);
+        }
+    }
 }
