@@ -22,7 +22,7 @@ internal sealed class KnownTypes( Compilation compilation, System.Threading.Canc
     private readonly Dictionary<ITypeSymbol, bool> __capable = new(SymbolEqualityComparer.Default);
 
     /// <summary> Every named type this compilation declares, nested ones included: the cases of a closed hierarchy are among them. Built on first use. </summary>
-    public IReadOnlyList<INamedTypeSymbol> SourceTypes => field ??= CollectTypes(compilation.Assembly.GlobalNamespace);
+    public IReadOnlyList<INamedTypeSymbol> SourceTypes => field ??= CollectTypes(Compilation.Assembly.GlobalNamespace);
 
     private static List<INamedTypeSymbol> CollectTypes( INamespaceSymbol root )
     {

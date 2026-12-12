@@ -27,6 +27,8 @@
 		<IsAotCompatible>true</IsAotCompatible>
 		<!-- [module: SkipLocalsInit] (GlobalUsings.cs) needs it; no unsafe code otherwise. -->
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<!-- .NET 11 runtime async: async methods run on the runtime's own suspension, with no compiler-generated state machine (less code, fewer allocations when they suspend). -->
+		<Features>$(Features);runtime-async=on</Features>
 		<IncludeSymbols>true</IncludeSymbols>
 		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
 		<!-- Keep the JetBrains annotations ([MustDisposeResource], [Pure], ...) in the compiled metadata so Rider/ReSharper users see them. -->
