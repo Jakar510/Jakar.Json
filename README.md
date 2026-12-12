@@ -16,15 +16,15 @@ Each integration reads and writes `[JsonModel]` types, and arrays, lists and col
 
 | Area | Packages |
 |---|---|
-| **System.Text.Json hosts** | [SystemTextJson](./src/Jakar.Json.SystemTextJson/README.md): one converter for every framework configured through `JsonSerializerOptions`, such as Npgsql, Blazor, Dapr and Microsoft.Extensions.AI |
-| **ASP.NET Core** | [AspNetCore](./src/Jakar.Json.AspNetCore/README.md) (MVC, minimal APIs, TempData) · [OpenApi](./src/Jakar.Json.OpenApi/README.md) (Swashbuckle, Microsoft.AspNetCore.OpenApi) · [SignalR](./src/Jakar.Json.SignalR/README.md) |
-| **HTTP clients** | [Http](./src/Jakar.Json.Http/README.md) (`HttpClient`) · [Refit](./src/Jakar.Json.Refit/README.md) · [RestSharp](./src/Jakar.Json.RestSharp/README.md) · [Flurl](./src/Jakar.Json.Flurl/README.md) · [GraphQLClient](./src/Jakar.Json.GraphQLClient/README.md) |
-| **Caching** | [Caching](./src/Jakar.Json.Caching/README.md) (HybridCache, `IDistributedCache`) · [FusionCache](./src/Jakar.Json.FusionCache/README.md) · [StackExchangeRedis](./src/Jakar.Json.StackExchangeRedis/README.md) |
-| **Data** | [EntityFrameworkCore](./src/Jakar.Json.EntityFrameworkCore/README.md) · [Dapper](./src/Jakar.Json.Dapper/README.md) · [Marten](./src/Jakar.Json.Marten/README.md) · [Cosmos](./src/Jakar.Json.Cosmos/README.md) · [Elasticsearch](./src/Jakar.Json.Elasticsearch/README.md) · [OpenSearch](./src/Jakar.Json.OpenSearch/README.md) |
-| **Messaging** | [Kafka](./src/Jakar.Json.Kafka/README.md) · [MassTransit](./src/Jakar.Json.MassTransit/README.md) · [NServiceBus](./src/Jakar.Json.NServiceBus/README.md) · [Wolverine](./src/Jakar.Json.Wolverine/README.md) · [Rebus](./src/Jakar.Json.Rebus/README.md) · [EasyNetQ](./src/Jakar.Json.EasyNetQ/README.md) · [Cap](./src/Jakar.Json.Cap/README.md) |
-| **Cloud and workflows** | [AzureCore](./src/Jakar.Json.AzureCore/README.md) (Azure SDK `ObjectSerializer`) · [AwsLambda](./src/Jakar.Json.AwsLambda/README.md) · [Temporal](./src/Jakar.Json.Temporal/README.md) · [DurableTask](./src/Jakar.Json.DurableTask/README.md) · [Quartz](./src/Jakar.Json.Quartz/README.md) |
-| **Actors** | [Orleans](./src/Jakar.Json.Orleans/README.md) · [Akka](./src/Jakar.Json.Akka/README.md) |
-| **Logging** | [Serilog](./src/Jakar.Json.Serilog/README.md) · [Logging](./src/Jakar.Json.Logging/README.md) (Microsoft.Extensions.Logging JSON console) |
+| **System.Text.Json hosts** | [SystemTextJson](./src/Integrations/System.Text.Json/Jakar.Json.SystemTextJson/README.md): one converter for every framework configured through `JsonSerializerOptions`, such as Npgsql, Blazor, Dapr and Microsoft.Extensions.AI |
+| **ASP.NET Core** | [AspNetCore](./src/Integrations/AspNetCore/Jakar.Json.AspNetCore/README.md) (MVC, minimal APIs, TempData) · [OpenApi](./src/Integrations/AspNetCore/Jakar.Json.OpenApi/README.md) (Swashbuckle, Microsoft.AspNetCore.OpenApi) · [SignalR](./src/Integrations/AspNetCore/Jakar.Json.SignalR/README.md) |
+| **HTTP clients** | [Http](./src/Integrations/Http/Jakar.Json.Http/README.md) (`HttpClient`) · [Refit](./src/Integrations/Http/Jakar.Json.Refit/README.md) · [RestSharp](./src/Integrations/Http/Jakar.Json.RestSharp/README.md) · [Flurl](./src/Integrations/Http/Jakar.Json.Flurl/README.md) · [GraphQLClient](./src/Integrations/Http/Jakar.Json.GraphQLClient/README.md) |
+| **Caching** | [Caching](./src/Integrations/Caching/Jakar.Json.Caching/README.md) (HybridCache, `IDistributedCache`) · [FusionCache](./src/Integrations/Caching/Jakar.Json.FusionCache/README.md) · [StackExchangeRedis](./src/Integrations/Caching/Jakar.Json.StackExchangeRedis/README.md) |
+| **Data** | [EntityFrameworkCore](./src/Integrations/Database/Jakar.Json.EntityFrameworkCore/README.md) · [Dapper](./src/Integrations/Database/Jakar.Json.Dapper/README.md) · [Marten](./src/Integrations/Database/Jakar.Json.Marten/README.md) · [Cosmos](./src/Integrations/Database/Jakar.Json.Cosmos/README.md) · [Elasticsearch](./src/Integrations/Search/Jakar.Json.Elasticsearch/README.md) · [OpenSearch](./src/Integrations/Search/Jakar.Json.OpenSearch/README.md) |
+| **Messaging** | [Kafka](./src/Integrations/Messaging/Jakar.Json.Kafka/README.md) · [MassTransit](./src/Integrations/Messaging/Jakar.Json.MassTransit/README.md) · [NServiceBus](./src/Integrations/Messaging/Jakar.Json.NServiceBus/README.md) · [Wolverine](./src/Integrations/Messaging/Jakar.Json.Wolverine/README.md) · [Rebus](./src/Integrations/Messaging/Jakar.Json.Rebus/README.md) · [EasyNetQ](./src/Integrations/Messaging/Jakar.Json.EasyNetQ/README.md) · [Cap](./src/Integrations/Messaging/Jakar.Json.Cap/README.md) |
+| **Cloud and workflows** | [AzureCore](./src/Integrations/Cloud/Jakar.Json.AzureCore/README.md) (Azure SDK `ObjectSerializer`) · [AwsLambda](./src/Integrations/Cloud/Jakar.Json.AwsLambda/README.md) · [Temporal](./src/Integrations/Workflows/Jakar.Json.Temporal/README.md) · [DurableTask](./src/Integrations/Workflows/Jakar.Json.DurableTask/README.md) · [Quartz](./src/Integrations/Workflows/Jakar.Json.Quartz/README.md) |
+| **Actors** | [Orleans](./src/Integrations/Actors/Jakar.Json.Orleans/README.md) · [Akka](./src/Integrations/Actors/Jakar.Json.Akka/README.md) |
+| **Logging** | [Serilog](./src/Integrations/Logging/Jakar.Json.Serilog/README.md) · [Logging](./src/Integrations/Logging/Jakar.Json.Logging/README.md) (Microsoft.Extensions.Logging JSON console) |
 
 ## Benchmarks
 
@@ -46,7 +46,7 @@ Jakar.Json is faster than System.Text.Json in every row and allocates the same o
 
 ## Repository
 
-Every project is under `src/`, next to `src/Shared/` (build props, shared sources and test models). The solution, `Jakar.Json.slnx`, is at the root.
+Projects are under `src/`: the core (Jakar.Json, its generator, tests, benchmarks and the AOT check) at the top, next to `src/Shared/` (build props, shared sources and test models), and the integrations and their tests in `src/Integrations/<Area>/`, one folder per solution folder (AspNetCore, Http, Caching, Database, Search, Messaging, Cloud, Workflows, Actors, Logging, System.Text.Json). The solution, `Jakar.Json.slnx`, is at the root.
 
 | Project | Purpose |
 |---|---|

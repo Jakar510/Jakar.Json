@@ -111,7 +111,7 @@ Output is compact unless indented, with `" : "` between names and values: `{"id"
 - **Root arrays:** `ToJsonArray`, `FromJsonArray`, `FromJsonList`, and `FromJsonArrayPooled`, which returns a pooled buffer you dispose.
 - **NDJSON:** `ReadLines<T>` / `ReadLinesAsync<T>` and `WriteLines<T>`. Memory is bounded by the longest line.
 - **Inputs and outputs:** `ReadOnlySequence<byte>`, `TextReader` / `TextWriter`, appending to a `ValueStringBuilder`, and any buffer writer: `WriteJson(value, ref writer)` (UTF-8) and `WriteJsonUtf16(value, ref writer)` take a generic `TWriter : IBufferWriter<…>` by `ref`, so struct and `ref struct` writers work without boxing.
-- **By `Type` at run time:** `JsonCodecRegistry.TryGet(type, out JsonTypeCodec codec)`, then `codec.Read(...)` / `codec.Write(value, ref bufferWriter)`. For frameworks that pick a serializer per type. Each assembly's generated module initializer registers its non-generic `[JsonModel]` types, and lookups also resolve `T[]`, `List<T>` and the common collection interfaces of them. No reflection. [Jakar.Json.AspNetCore](https://github.com/Jakar510/Jakar.Json/blob/master/src/Jakar.Json.AspNetCore/README.md) uses it for MVC and minimal APIs.
+- **By `Type` at run time:** `JsonCodecRegistry.TryGet(type, out JsonTypeCodec codec)`, then `codec.Read(...)` / `codec.Write(value, ref bufferWriter)`. For frameworks that pick a serializer per type. Each assembly's generated module initializer registers its non-generic `[JsonModel]` types, and lookups also resolve `T[]`, `List<T>` and the common collection interfaces of them. No reflection. [Jakar.Json.AspNetCore](https://github.com/Jakar510/Jakar.Json/blob/master/src/Integrations/AspNetCore/Jakar.Json.AspNetCore/README.md) uses it for MVC and minimal APIs.
 
 ## Dynamic JSON
 
@@ -150,5 +150,5 @@ Output is compact unless indented, with `" : "` between names and values: `{"id"
 - `byte[]` is written as a JSON array of numbers, not base64. Use a converter if you need base64.
 - Object references aren't preserved. A cyclic graph fails at `MaxDepth` with `DepthExceeded`.
 - Settings come only from the arguments written on an attribute: a setting you don't set falls through to the next level, so the defaults in the table above apply.
-- **ASP.NET Core:** [Jakar.Json.AspNetCore](https://github.com/Jakar510/Jakar.Json/blob/master/src/Jakar.Json.AspNetCore/README.md) makes Jakar.Json the serializer for `[JsonModel]` types in MVC and minimal APIs.
+- **ASP.NET Core:** [Jakar.Json.AspNetCore](https://github.com/Jakar510/Jakar.Json/blob/master/src/Integrations/AspNetCore/Jakar.Json.AspNetCore/README.md) makes Jakar.Json the serializer for `[JsonModel]` types in MVC and minimal APIs.
 - **Versions** follow `<.NET major>.<library major>.<library minor>` (see the [repository README](https://github.com/Jakar510/Jakar.Json#versioning)).

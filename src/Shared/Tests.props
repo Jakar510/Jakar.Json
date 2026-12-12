@@ -22,7 +22,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="$(MSBuildThisFileDirectory)..\$(PackageUnderTest)\$(PackageUnderTest).csproj" />
+		<ProjectReference Include="$(MSBuildProjectDirectory)\..\$(PackageUnderTest)\$(PackageUnderTest).csproj" />
 		<Compile Include="$(MSBuildThisFileDirectory)TestModels\*.cs" LinkBase="TestModels" />
 		<Using Include="NUnit.Framework" />
 		<Using Include="Jakar.Json.Tests.Shared" />

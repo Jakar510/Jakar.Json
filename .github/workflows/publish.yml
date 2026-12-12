@@ -3,7 +3,7 @@ name: Publish
 # Every push to master runs CI, then packs every package and pushes them to nuget.org, in dependency order:
 #   1. Jakar.Json (the core, with its source generator);
 #   2. Jakar.Json.SystemTextJson and Jakar.Json.Http, which other integration packages reference;
-#   3. every other integration package (Jakar.Json.<Host>), found by the src/Jakar.Json.*/Jakar.Json.*.csproj convention.
+#   3. every other integration package (Jakar.Json.<Host>), found by the src/Integrations/<Area>/Jakar.Json.*/Jakar.Json.*.csproj convention.
 # A version that's already on nuget.org is skipped, so a release is a commit that bumps <Version> in a project file
 # (<.NET major>.<library major>.<library minor>), and an unchanged package is never re-published.
 # Jakar.Spans must be on nuget.org first (it's published from its own repository).
@@ -64,12 +64,13 @@ jobs:
           # The integrations reference this Jakar.Json package (Release), which isn't on nuget.org until the push below.
           dotnet nuget add source "$PWD/artifacts/1-core" --name LocalJakarJson --configfile nuget.config
 
-          base=(Jakar.Json.SystemTextJson Jakar.Json.Http)
-          for name in "${base[@]}"; do
-            dotnet pack "src/$name/$name.csproj" -c Release -o artifacts/2-base
+          base=(System.Text.Json/Jakar.Json.SystemTextJson Http/Jakar.Json.Http)
+          for path in "${base[@]}"; do
+            name=$(basename "$path")
+            dotnet pack "src/Integrations/$path/$name.csproj" -c Release -o artifacts/2-base
           done
 
-          for csproj in src/Jakar.Json.*/Jakar.Json.*.csproj; do
+          for csproj in src/Integrations/*/Jakar.Json.*/Jakar.Json.*.csproj; do
             name=$(basename "$csproj" .csproj)
             case "$name" in
               *.Tests|Jakar.Json.Generator*|Jakar.Json.Benchmarks|Jakar.Json.Tests.WebApi|Jakar.Json.SystemTextJson|Jakar.Json.Http) continue ;;
