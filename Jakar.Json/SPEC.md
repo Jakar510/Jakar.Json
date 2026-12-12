@@ -34,13 +34,13 @@ Jakar.Json is standalone: no part of it depends on or interoperates with System.
 
 | Project | TFM | Contents |
 |---|---|---|
-| `Jakar.Spans` | `net10.0` | `ValueStringBuilder`, `ValueUtf8Builder`, `ValueSpanReader<T>` and `Sizes`, moved out of `Jakar.Extensions` (§3.1). Its own repository ([Jakar.Spans](https://github.com/Jakar510/Jakar.Spans)); Jakar.Json references the package. |
-| `Jakar.Json` | `net10.0` | Attributes, `IJsonWriter`/`IJsonReader`, `JsonWriter`, `JsonUtf8Writer`, `JsonReader<TChar>`, the converters, `JsonCodec` helpers, `JsonTape`, the `JNode` DOM and its reader/writer, errors. Packs the generator and code fixes into `analyzers/dotnet/cs`. |
-| `Jakar.Json.Generator` | `netstandard2.0` | One `JsonGenerator` (`IIncrementalGenerator`) for `[JsonModel]` (§7). Analyzer: `JsonAnalyzer` (JJSON015). Pinned to Roslyn 4.12. |
+| `Jakar.Spans` | `net11.0` | `ValueStringBuilder`, `ValueUtf8Builder`, `ValueSpanReader<T>` and `Sizes`, moved out of `Jakar.Extensions` (§3.1). Its own repository ([Jakar.Spans](https://github.com/Jakar510/Jakar.Spans)); Jakar.Json references the package. |
+| `Jakar.Json` | `net11.0` | Attributes, `IJsonWriter`/`IJsonReader`, `JsonWriter`, `JsonUtf8Writer`, `JsonReader<TChar>`, the converters, `JsonCodec` helpers, `JsonTape`, the `JNode` DOM and its reader/writer, errors. Packs the generator and code fixes into `analyzers/dotnet/cs`. |
+| `Jakar.Json.Generator` | `netstandard2.0` | One `JsonGenerator` (`IIncrementalGenerator`) for `[JsonModel]` (§7). Analyzer: `JsonAnalyzer` (JJSON015). Built on Roslyn 5.12, as the .NET 11 SDK ships it (C# 15: unions, closed types). |
 | `Jakar.Json.Generator.CodeFixes` | `netstandard2.0` | Code fixes: add `partial` (JJSON001), freeze the order with `[JsonMember(Order = n)]` (JJSON006), add `[JsonModel]` (JJSON015). |
-| `Jakar.Json.Tests` | `net10.0` | Runtime, conformance, idempotency and allocation tests (§12). |
-| `Jakar.Json.Generator.Tests` | `net10.0` | Generated-source, diagnostic (JJSON001–015), code-fix and incrementality tests, using the `GeneratorHarness` pattern. |
-| `Jakar.Json.AspNetCore` | `net10.0` | MVC formatters and minimal API results, request bodies and an endpoint filter (`JsonCodecRegistry`). |
+| `Jakar.Json.Tests` | `net11.0` | Runtime, conformance, idempotency and allocation tests (§12). |
+| `Jakar.Json.Generator.Tests` | `net11.0` | Generated-source, diagnostic (JJSON001–015), code-fix and incrementality tests, using the `GeneratorHarness` pattern. |
+| `Jakar.Json.AspNetCore` | `net11.0` | MVC formatters and minimal API results, request bodies and an endpoint filter (`JsonCodecRegistry`). |
 | `Jakar.Json.Benchmarks` | — | Benchmarks against STJ source generation and Newtonsoft (§12.5). |
 | `AotCompatibility.TestApp` | — | Native AOT and trimming checks (§12). |
 
@@ -3149,29 +3149,30 @@ Reliability claims are only as good as their tests. Status as of 10/07/2026: 197
 
 ### 12.1 Benchmark results
 
-BenchmarkDotNet 0.15.8, default job (13–73 iterations; error ≤ 2%), in-process toolchain, .NET 10.0.12, x64 (Ryzen 9 3900X, AVX2), 10/14/2026. The model is an order with 1, 75 or 7,500 lines (≈ 200 B, 10 KB, 1 MB of JSON). Source: `Jakar.Json.Benchmarks/JakarJson_Benchmarks.cs` (`--filter *JakarJson*`).
+BenchmarkDotNet 0.15.8, default job, in-process toolchain, .NET 11.0.0, x64 (Ryzen 9 3900X, AVX2), 12/12/2026. The model is an order with 1, 75 or 7,500 lines (≈ 200 B, 10 KB, 1 MB of JSON). Source: `Jakar.Json.Benchmarks/JakarJson_Benchmarks.cs` (`--filter *JakarJson*`).
 
-**Jakar.Json is the baseline (1.00)**: a context-less `[JsonModel]` for the serializer rows, `JsonTape` / `JNode` for the dynamic ones. Each cell is time relative to it at ≈ 200 B / 10 KB / 1 MB; above 1.00 is slower than Jakar.Json.
+**Jakar.Json is the baseline (1.00)**: a `[JsonModel]` for the serializer rows, `JsonTape` / `JNode` for the dynamic ones. Each cell is time relative to it at ≈ 200 B / 10 KB / 1 MB; above 1.00 is slower than Jakar.Json.
 
-| Operation | `[JsonModel]` hybrid (retired in 10.3, §7.7) | System.Text.Json (source-generated) | Newtonsoft.Json | Jakar.Json allocates |
-|---|---|---|---|---|
-| Serialize to `string` | 1.01 / 1.11 / 1.07 | 1.63 / 1.88 / 1.93 | 4.43 / 4.34 / 4.22 | 93–105% of STJ (the string) |
-| … into a caller `char` buffer (`TryFormat`) | — | — | — | **0 B** (0.83–1.01 of the `string` row) |
-| Serialize to UTF-8 `byte[]` | 1.06 / 0.99 / 0.94 | 1.18 / 1.26 / 1.28 | 5.85 / 3.69 / 3.53 | 95–103% of STJ (the array) |
-| … into a caller `byte` buffer (`TryFormat`) | — | — | — | **0 B** (0.92–1.00 of the `byte[]` row) |
-| Serialize to a `Stream` | 1.16 / 1.00 / 1.02 | 1.35 / 1.24 / 1.87 | 5.71 / 3.63 / 3.73 | 0–12 B (STJ 56–527 B) |
-| Deserialize from `string` | 0.99 / 1.02 / 0.92 | 1.40 / 1.52 / 1.51 | 2.74 / 2.39 / 2.41 | STJ allocates 2.35× / 1.16× / 1.06× as much |
-| Deserialize from UTF-8 | 1.06 / 1.01 / 1.03 | 1.23 / 1.32 / 1.36 | 2.70 / 2.27 / 2.33 | STJ allocates 2.35× / 1.16× / 1.06× as much |
-| Navigate: sum one field over every line (`JsonDocument` vs `JsonTape`) | — | 1.30 / 1.35 / 1.36 | — | 64–86 B (STJ 72–94 B) |
-| DOM: parse and sum (`JsonNode` / `JObject` vs `JNode`) | — | 1.08 / 1.18 / 1.21 | 2.03 / 2.30 / 6.15 | STJ allocates 0.96× / 1.40× / 1.41× as much |
+| Operation | System.Text.Json (source-generated) | Newtonsoft.Json | Jakar.Json allocates |
+|---|---|---|---|
+| Serialize to `string` | 1.25 / 1.45 / 1.46 | 3.96 / 3.90 / 3.88 | 93–105% of STJ (the string) |
+| … into a caller `char` buffer (`TryFormat`) | — | — | **0 B** (0.81–0.99 of the `string` row) |
+| Serialize to UTF-8 `byte[]` | 1.09 / 1.09 / 1.11 | 5.59 / 3.76 / 3.72 | 95–103% of STJ (the array) |
+| … into a caller `byte` buffer (`TryFormat`) | — | — | **0 B** (0.94–1.04 of the `byte[]` row) |
+| Serialize to a `Stream` | 1.24 / 1.05 / 1.50 | 5.86 / 3.65 / 3.60 | **0 B** (STJ 56–526 B) |
+| Deserialize from `string` | 1.53 / 1.60 / 1.54 | 2.75 / 2.35 / 2.34 | STJ allocates 2.35× / 1.16× / 1.06× as much |
+| Deserialize from UTF-8 | 1.42 / 1.49 / 1.46 | 2.86 / 2.32 / 2.33 | STJ allocates 2.35× / 1.16× / 1.06× as much |
+| Navigate: sum one field over every line (`JsonDocument` vs `JsonTape`) | 1.42 / 1.60 / 1.62 | — | 64–86 B (STJ 72–93 B) |
+| DOM: parse and sum (`JsonNode` / `JObject` vs `JNode`) | 1.13 / 1.20 / 1.22 | 2.08 / 2.23 / 6.23 | STJ allocates 0.96× / 1.40× / 1.41× as much |
 
 **Reading the table.**
 
-- **Against System.Text.Json**, Jakar.Json is faster on every path at every size: 18–93% on writes, 23–52% on reads, 30–36% for `JsonTape` against `JsonDocument`, and 8–21% for `JNode` against `JsonNode`. It allocates the same or less everywhere except the ≈ 200 B DOM row (4% more; `JNode` builds every node up front, where `JsonNode` decodes values only when they're read).
-- **Hybrid** (`IJsonModel` members on Jakar.Json, what context-backed `[JsonModel]` types used until 10.2) cost about the same as plain Jakar.Json, within 0.92–1.16, and allocates the same, which is the basis of decision D8. The extra static-virtual dispatch shows on small documents (≈ 200 B stream and UTF-8 writes, 6–16%), and it's still faster than System.Text.Json in every row.
+- **Against System.Text.Json**, Jakar.Json is faster on every path at every size: 5–50% on writes, 42–60% on reads, 42–62% for `JsonTape` against `JsonDocument`, and 13–22% for `JNode` against `JsonNode`. It allocates the same or less everywhere except the ≈ 200 B DOM row (4% more; `JNode` builds every node up front, where `JsonNode` decodes values only when they're read).
 - **Writes** are allocation-free into a caller's buffer. Stream writes buffer on the stack first, so small documents reach the stream in one write.
-- **Reads**: UTF-8 reads are now 23–36% faster than System.Text.Json (they were 5–13% slower). Jakar.Json's own UTF-8 reads are still a little slower than its string reads (32.8 µs vs 30.5 µs at 10 KB): UTF-8 names and strings are transcoded where UTF-16 input is sliced.
-- **Newtonsoft** is 2–6× slower than Jakar.Json throughout and allocates up to 72,000× more on stream writes.
+- **Reads**: UTF-8 reads are 42–49% faster than System.Text.Json. Jakar.Json's own UTF-8 reads are still a little slower than its string reads (32.4 µs vs 30.7 µs at 10 KB): UTF-8 names and strings are transcoded where UTF-16 input is sliced.
+- **Newtonsoft** is 2–6× slower than Jakar.Json throughout and allocates 9.5–860 KB on stream writes, where Jakar.Json allocates nothing.
+
+**.NET 11 against .NET 10** (12/12/2026): the same benchmarks were built for both (10.3.0 on .NET 10.0.15, 11.1.0 on .NET 11.0.0) and run alternately, back to back, twice each. On .NET 11, string reads are 3–6% faster, string writes 0–10% faster, and UTF-8 writes 0–6% faster at ≈ 200 B and 10 KB; at 1 MB, UTF-8 writes are within the run-to-run spread (−2% to +7%). Allocations are unchanged. Separate full runs drift by up to ±20% (System.Text.Json and Newtonsoft moved as much between them), which is why the comparison alternates. 11.1.0 also transcodes UTF-8 strings once and escapes them in place (10–15% faster UTF-8 and stream writes than the first .NET 11 build) and compiles its async paths with runtime async.
 
 What closed the gaps (10/14/2026): exact fast paths for numbers (`JsonFastNumbers`) and ISO 8601 dates (`JsonFastDates`), each falling back to the BCL for anything unusual; expected-name matching in generated readers; one writer construction per call with size hints reserving pooled space (choosing between two constructors copied the whole writer); `[module: SkipLocalsInit]`; Guids, dates and integers formatted straight to UTF-8; an inlined no-trivia check and a 16-byte vector string scan in the lexer; container kinds on the tape's depth stack; and `JNode` built in one forward walk over the tape with a per-parse name cache.
 

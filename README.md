@@ -1,10 +1,12 @@
 # Jakar.Json
 
-A reflection-free, allocation-free JSON serializer for .NET 10, with integrations for the frameworks and libraries .NET apps serialize through. **Contributions and ideas are welcome.**
+A reflection-free, allocation-free JSON serializer for .NET 11, with integrations for the frameworks and libraries .NET apps serialize through. **Contributions and ideas are welcome.**
 
 | Package | What it is |
 |---|---|
-| [Jakar.Json](./Jakar.Json/README.md) | `[JsonModel]` source-generates UTF-16 and UTF-8 readers and writers. It also includes a JSON tape and a DOM; no System.Text.Json dependency. It ships its source generator and code fixes. The design is in [SPEC.md](./Jakar.Json/SPEC.md). |
+| [Jakar.Json](./Jakar.Json/README.md)  | `[JsonModel]` source-generates UTF-16 and UTF-8 readers and writers. It also includes a JSON tape and a DOM; no System.Text.Json dependency. It ships its source generator and code fixes. The design is in [SPEC.md](./Jakar.Json/SPEC.md). |
+
+**Specification:** [SPEC.md](./Jakar.Json/SPEC.md) covers the design, the JSON rules, the generator, the guarantees and the benchmark results.
 
 Jakar.Json depends on [Jakar.Spans](https://github.com/Jakar510/Jakar.Spans); [Jakar.Extensions](https://github.com/Jakar510/Jakar.Extensions) builds on Jakar.Json.
 
@@ -23,6 +25,24 @@ Each integration reads and writes `[JsonModel]` types, and arrays, lists and col
 | **Cloud and workflows** | [AzureCore](./Jakar.Json.AzureCore/README.md) (Azure SDK `ObjectSerializer`) · [AwsLambda](./Jakar.Json.AwsLambda/README.md) · [Temporal](./Jakar.Json.Temporal/README.md) · [DurableTask](./Jakar.Json.DurableTask/README.md) · [Quartz](./Jakar.Json.Quartz/README.md) |
 | **Actors** | [Orleans](./Jakar.Json.Orleans/README.md) · [Akka](./Jakar.Json.Akka/README.md) |
 | **Logging** | [Serilog](./Jakar.Json.Serilog/README.md) · [Logging](./Jakar.Json.Logging/README.md) (Microsoft.Extensions.Logging JSON console) |
+
+## Benchmarks
+
+Mean time per operation at ≈ 200 B / 10 KB / 1 MB of JSON (an order with 1, 75 or 7,500 lines). BenchmarkDotNet 0.15.8, default job, in-process, .NET 11.0.0, x64 (Ryzen 9 3900X), 12/12/2026. Source: [`JakarJson_Benchmarks.cs`](./Jakar.Json.Benchmarks/JakarJson_Benchmarks.cs) (`--filter *JakarJson*`).
+
+| Operation | Jakar.Json | System.Text.Json (source-generated) | Newtonsoft.Json |
+|---|---|---|---|
+| Serialize to `string` | **408 ns / 12.5 µs / 1.32 ms** | 512 ns / 18.1 µs / 1.92 ms | 1.62 µs / 48.7 µs / 5.12 ms |
+| … into a caller `char` buffer | **403 ns / 11.7 µs / 1.07 ms**, 0 B | — | — |
+| Serialize to UTF-8 `byte[]` | **423 ns / 15.9 µs / 1.61 ms** | 463 ns / 17.3 µs / 1.79 ms | 2.37 µs / 59.9 µs / 6.00 ms |
+| … into a caller `byte` buffer | **442 ns / 15.7 µs / 1.53 ms**, 0 B | — | — |
+| Serialize to a `Stream` | **402 ns / 16.0 µs / 1.56 ms**, 0 B | 500 ns / 16.8 µs / 2.34 ms | 2.36 µs / 58.5 µs / 5.64 ms |
+| Deserialize from `string` | **963 ns / 30.7 µs / 3.08 ms** | 1.47 µs / 49.2 µs / 4.75 ms | 2.65 µs / 72.1 µs / 7.20 ms |
+| Deserialize from UTF-8 | **982 ns / 32.4 µs / 3.23 ms** | 1.39 µs / 48.2 µs / 4.70 ms | 2.80 µs / 75.1 µs / 7.53 ms |
+| Navigate read-only (`JsonTape` vs `JsonDocument`) | **675 ns / 21.5 µs / 2.16 ms** | 956 ns / 34.3 µs / 3.49 ms | — |
+| DOM parse and sum (`JNode` vs `JsonNode` / `JObject`) | **1.56 µs / 51.5 µs / 7.02 ms** | 1.76 µs / 62.0 µs / 8.57 ms | 3.23 µs / 115 µs / 43.7 ms |
+
+Jakar.Json is faster than System.Text.Json in every row and allocates the same or less, except the ≈ 200 B DOM row (4% more). System.Text.Json allocates 2.35× / 1.16× / 1.06× as much on deserialization. Relative figures and notes are in [SPEC.md §12.1](./Jakar.Json/SPEC.md#121-benchmark-results).
 
 ## Repository
 
@@ -53,7 +73,7 @@ Versions are **`<.NET major>.<library major>.<library minor>`**:
 
 | Part | Meaning |
 |---|---|
-| .NET major | The .NET version the package targets (10 for .NET 10). |
+| .NET major | The .NET version the package targets (11 for .NET 11). |
 | Library major | Breaking changes: removed or changed public API, or a different wire format. |
 | Library minor | New features and fixes that don't break existing code. |
 
